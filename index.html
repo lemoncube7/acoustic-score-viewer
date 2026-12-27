@@ -54,6 +54,7 @@
     }
 
     /* ===== Top Bar (Clean & Minimal) ===== */
+    select[hidden] { display: none !important; }
     .topbar {
       height: var(--topbar-h);
       background: rgba(21, 25, 33, 0.96);
@@ -238,7 +239,7 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 8px 10px;
+      padding: 4px 6px;
       overflow: auto;
     }
     .pages-wrap.mode-1 .page-slot:nth-child(2),
@@ -277,15 +278,133 @@
     .page-media-wrap img {
       display: block;
       max-width: 100%;
-      max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 48px);
+      max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 10px);
       width: auto;
       height: auto;
       filter: brightness(var(--brightness)) invert(var(--invert)) sepia(var(--sepia));
       transition: filter 0.15s ease;
     }
     .app.chrome-hidden .page-media-wrap canvas.score-canvas,
-    .app.chrome-hidden .page-media-wrap img {
-      max-height: calc(100dvh - 14px);
+    .app.chrome-hidden .page-media-wrap img,
+    .app.fs-side .page-media-wrap canvas.score-canvas,
+    .app.fs-side .page-media-wrap img {
+      max-height: calc(100dvh - 8px);
+    }
+    .app.fs-side .chord-page,
+    .app.chrome-hidden .chord-page {
+      max-height: calc(100dvh - 8px);
+    }
+
+    /* ===== Fullscreen Side-Rail Layout (uses empty L/R space so score fills 100% height) ===== */
+    .side-rail {
+      display: none;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 62px;
+      background: rgba(15, 19, 27, 0.88);
+      border-color: var(--border);
+      z-index: 35;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+    }
+    .side-rail.left { left: 0; border-right: 1px solid var(--border); }
+    .side-rail.right { right: 0; border-left: 1px solid var(--border); }
+    .app.fs-side .side-rail { display: flex; }
+    .app.fs-side .topbar,
+    .app.fs-side .bottombar,
+    .app.fs-side .form-banner {
+      display: none !important;
+    }
+    .app.fs-side .stage {
+      padding: 0 64px;
+    }
+    .app.fs-side .tap-zone.left { left: 62px; }
+    .app.fs-side .tap-zone.right { right: 62px; }
+    .rail-btn {
+      width: 48px;
+      min-height: 36px;
+      padding: 5px 2px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      border-radius: 9px;
+      line-height: 1.1;
+      text-align: center;
+      white-space: normal;
+    }
+    .rail-btn.nav {
+      height: 52px;
+      font-size: 22px;
+      font-weight: 400;
+    }
+    .rail-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      overflow-y: auto;
+      max-height: 48vh;
+      width: 100%;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .rail-pills::-webkit-scrollbar { display: none; }
+    .rail-pill {
+      width: 34px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      justify-content: center;
+    }
+    .rail-pill.current {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+    }
+    .rail-pill.blank { opacity: 0.35; border-style: dashed; }
+    .rail-badge {
+      width: 50px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 2px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+    .rail-badge.key {
+      background: var(--accent-soft);
+      border-color: rgba(245,158,11,0.5);
+      color: var(--accent-hover);
+      font-size: 13px;
+    }
+    .rail-counter {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .side-rail { width: 48px; padding: 6px 2px; }
+      .app.fs-side .stage { padding: 0 50px; }
+      .app.fs-side .tap-zone.left { left: 48px; }
+      .app.fs-side .tap-zone.right { right: 48px; }
+      .rail-btn { width: 40px; font-size: 10px; }
+      .rail-badge { width: 42px; font-size: 9.5px; }
     }
     .page-media-wrap.zoomed canvas.score-canvas,
     .page-media-wrap.zoomed img {
@@ -642,21 +761,25 @@
 
     .page-slot .slot-tag {
       position: absolute;
-      top: 8px;
-      left: 8px;
+      top: 6px;
+      left: 6px;
       background: rgba(12, 14, 18, 0.78);
       color: #f8fafc;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
       border: 1px solid rgba(255,255,255,0.14);
       pointer-events: none;
       opacity: 0;
+      z-index: 8;
       transition: opacity 0.18s;
+      max-width: calc(100% - 12px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .page-slot:hover .slot-tag,
-    .show-slot-tags .slot-tag { opacity: 1; }
+    .page-media-wrap:hover .slot-tag { opacity: 1; }
 
     .page-slot.blank-slot {
       opacity: 0.4;
@@ -1112,7 +1235,8 @@
       .brand { display: none; }
       .song-title { max-width: 140px; font-size: 13px; }
       .hide-sm { display: none !important; }
-      .topbar { padding: 0 8px; gap: 6px; }
+      select[hidden] { display: none !important; }
+    .topbar { padding: 0 8px; gap: 6px; }
       .bottombar { padding: 0 8px; gap: 6px; }
       .pill { padding: 5px 9px; min-width: 30px; justify-content: center; }
       .ink-toolbar, .chord-toolbar {
@@ -1182,6 +1306,35 @@
       <!-- Dashboard / Preset Setlist View -->
       <div class="dashboard" id="dashboard"></div>
     </main>
+
+    <!-- Left Side Rail (shown in Fullscreen Side-Rail mode) -->
+    <aside class="side-rail left" aria-label="왼쪽 컨트롤">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <button class="rail-btn primary" id="railFiles" title="파일 목록">📁<span>파일</span></button>
+        <button class="rail-btn nav" id="railPrev" title="이전 페이지">‹</button>
+      </div>
+      <div class="rail-pills" id="railPills"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+        <div class="rail-counter" id="railCounter">0/0</div>
+        <button class="rail-btn nav" id="railNext" title="다음 페이지">›</button>
+      </div>
+    </aside>
+
+    <!-- Right Side Rail (shown in Fullscreen Side-Rail mode) -->
+    <aside class="side-rail right" aria-label="오른쪽 정보 및 도구">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+        <div class="rail-badge key" id="railKey" style="display:none;"></div>
+        <div class="rail-badge" id="railCapo" style="display:none;"></div>
+        <div class="rail-badge" id="railStrum" style="display:none;color:#fde68a;"></div>
+        <div class="rail-badge" id="railBpm" style="display:none;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+        <button class="rail-btn" id="railLayout" title="화면 구성">🧩<span>구성</span></button>
+        <button class="rail-btn" id="railInk" title="필기 모드">✎<span>필기</span></button>
+        <button class="rail-btn" id="railTools" title="도구">⋯<span>도구</span></button>
+        <button class="rail-btn" id="railExitFull" title="전체화면 종료 (F)">✕<span>나가기</span></button>
+      </div>
+    </aside>
 
     <!-- Bottom Bar (Clean & Slim) -->
     <footer class="bottombar">
@@ -2520,12 +2673,19 @@
       const wrap = document.createElement('div');
       wrap.className = 'page-media-wrap';
       if (zoomScale > 1.01) wrap.classList.add('zoomed');
+      tagEl.style.display = 'none';
+      const innerTag = document.createElement('div');
+      innerTag.className = 'slot-tag';
+      innerTag.textContent = `${pageNum}p · ${meta.title || ''}`;
+      wrap.appendChild(innerTag);
 
       if (doc.type === 'pdf') {
         const rect = slotEl.getBoundingClientRect();
         const cols = Math.max(1, getVisiblePages().length);
-        const w = Math.max(240, rect.width || (window.innerWidth / cols - 20));
-        const h = Math.max(300, rect.height || (window.innerHeight - 130));
+        const sidePad = appEl.classList.contains('fs-side') ? 136 : 20;
+        const barH = (appEl.classList.contains('fs-side') || appEl.classList.contains('chrome-hidden')) ? 10 : 112;
+        const w = Math.max(240, rect.width || ((window.innerWidth - sidePad) / cols - 10));
+        const h = Math.max(300, window.innerHeight - barH);
         const canvas = await renderPdfPageToCanvas(doc, pageNum, w, h);
         canvas.classList.add('score-canvas');
         wrap.appendChild(canvas);
@@ -2660,11 +2820,21 @@
       pageCounter.textContent = customGroups[activeSetlistId]
         ? `${visible.join(',')} (${activeGroupIndex + 1}/${customGroups[activeSetlistId].length})`
         : `${label} / ${total}`;
+
+      // Sync Right Side Rail info badges
+      const rKey = $('railKey'), rCapo = $('railCapo'), rStrum = $('railStrum'), rBpm = $('railBpm'), rCnt = $('railCounter');
+      if (rKey) { rKey.textContent = meta.key || ''; rKey.style.display = meta.key ? '' : 'none'; }
+      if (rCapo) { rCapo.textContent = meta.capo ? `C${meta.capo}` : ''; rCapo.style.display = meta.capo ? '' : 'none'; }
+      if (rStrum) { rStrum.textContent = strumVal ? `🥁\n${strumVal}` : ''; rStrum.style.display = strumVal ? '' : 'none'; }
+      if (rBpm) { rBpm.textContent = meta.bpm ? `${meta.bpm}\nBPM` : ''; rBpm.style.display = meta.bpm ? '' : 'none'; }
+      if (rCnt) rCnt.textContent = `${label}/${total}`;
     }
 
     function renderPills() {
       const total = getPageCount();
       pagePills.innerHTML = '';
+      const railPills = $('railPills');
+      if (railPills) railPills.innerHTML = '';
       const visible = new Set(getVisiblePages());
       for (let p = 1; p <= total; p++) {
         const meta = getPageMeta(p);
@@ -2676,6 +2846,17 @@
         btn.title = `${p}p: ${meta.title || ''}${meta.key ? ` [${meta.key}]` : ''}`;
         btn.addEventListener('click', () => goToPage(p));
         pagePills.appendChild(btn);
+
+        if (railPills) {
+          const rb = document.createElement('button');
+          rb.className = 'rail-pill';
+          if (visible.has(p)) rb.classList.add('current');
+          if (meta.blank) rb.classList.add('blank');
+          rb.textContent = meta.blank ? `${p}*` : `${p}`;
+          rb.title = btn.title;
+          rb.addEventListener('click', () => goToPage(p));
+          railPills.appendChild(rb);
+        }
       }
       const curPill = pagePills.querySelector('.pill.current');
       if (curPill) curPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -3405,14 +3586,31 @@
     $('btnPrevSong').addEventListener('click', prevSong);
     $('btnNextSong').addEventListener('click', nextSong);
 
+    // Side-rail controls
+    $('railFiles').addEventListener('click', () => openDrawer('fileDrawer'));
+    $('railPrev').addEventListener('click', prevPage);
+    $('railNext').addEventListener('click', nextPage);
+    $('railLayout').addEventListener('click', () => openDrawer('layoutDrawer'));
+    $('railInk').addEventListener('click', () => { chordMode = false; toggleInkMode(); });
+    $('railTools').addEventListener('click', () => openDrawer('toolsDrawer'));
+    $('railExitFull').addEventListener('click', toggleFullscreen);
+
     $('btnFull').addEventListener('click', toggleFullscreen);
     function toggleFullscreen() {
       if (!document.fullscreenElement) {
+        appEl.classList.add('fs-side');
         document.documentElement.requestFullscreen?.().catch(() => {});
+        setTimeout(() => { if (loadedDocs.has(activeSetlistId)) renderAll(); }, 180);
       } else {
+        appEl.classList.remove('fs-side');
         document.exitFullscreen?.().catch(() => {});
+        setTimeout(() => { if (loadedDocs.has(activeSetlistId)) renderAll(); }, 180);
       }
     }
+    document.addEventListener('fullscreenchange', () => {
+      appEl.classList.toggle('fs-side', !!document.fullscreenElement);
+      setTimeout(() => { if (loadedDocs.has(activeSetlistId)) renderAll(); }, 120);
+    });
 
     // Lighting & Zoom
     $('brightRange').addEventListener('input', e => {
