@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화해를 전하리 — Capo 3 (G폼) 코드 악보</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f4;
+      color: #111827;
+      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, sans-serif;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+      padding: 26px 30px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2.5px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-area h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .title-area .sub {
+      margin-top: 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #b45309;
+    }
+    .meta {
+      text-align: right;
+      font-size: 12.5px;
+      color: #4b5563;
+      line-height: 1.45;
+    }
+    .meta strong { color: #111827; }
+    .capo-pill {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 99px;
+      padding: 2px 10px;
+      font-weight: 800;
+      font-size: 12.5px;
+      margin-right: 6px;
+    }
+    .section {
+      margin-bottom: 15px;
+      break-inside: avoid;
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .sec-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 2px 9px;
+      border: 2px solid #111827;
+      border-radius: 5px;
+      font-weight: 900;
+      font-size: 14px;
+      background: #f9fafb;
+    }
+    .sec-cue {
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+    .line {
+      margin-bottom: 7px;
+      padding: 5px 8px;
+      background: #fafafa;
+      border-left: 3px solid #e5e7eb;
+      border-radius: 0 5px 5px 0;
+    }
+    .chords {
+      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: #b45309;
+      letter-spacing: -0.01em;
+      white-space: pre-wrap;
+    }
+    .lyrics {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-top: 2px;
+      letter-spacing: -0.01em;
+    }
+    .cue-inline {
+      display: inline-block;
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #991b1b;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: 3px;
+      padding: 0 4px;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .map-bar {
+      margin-top: 14px;
+      padding: 9px 12px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #78350f;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-weight: 700;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; margin: 0; padding: 14px 18px; page-break-after: always; }
+      .page:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Page 1 -->
+  <div class="page">
+    <div class="header">
+      <div class="title-area">
+        <h1>화해를 전하리</h1>
+        <div class="sub"><span class="capo-pill">CAPO 3 · G폼</span> 원곡 B♭ Key에서 3반음 내림 (♩ = 150)</div>
+      </div>
+      <div class="meta">
+        박은총 작사 · 김채림 작곡<br/>
+        <strong>겨집 2일차.pdf / 페스티벌.pdf 기준</strong> (1/2쪽)
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">Intro</span>
+        <span class="sec-cue">어쿠, 베이스만</span>
+      </div>
+      <div class="line">
+        <div class="chords">| G          |  %         | G/B   C    | Dsus4      | G          |  %         | G/B   C    | Dsus4      |</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-box">V</span></div>
+      <div class="line">
+        <div class="chords">| G                    |  %                   |  %                   | G/B   C    Dsus4     |</div>
+        <div class="lyrics">우리가 세상에 화해를 전하리</div>
+      </div>
+      <div class="line">
+        <div class="chords">| G                    |  %                   |  %                   | G/B   C    Dsus4     |</div>
+        <div class="lyrics">주가 우리 계명하신 것처럼</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Em7                  |  %                   | C                    |  %                   |</div>
+        <div class="lyrics">그가 이뤄내신 평화를 외치리</div>
+      </div>
+      <div class="line">
+        <div class="chords">| G/B   C              | Dsus4                | Am7                  | C <span class="cue-inline">BREAK</span>              |</div>
+        <div class="lyrics">우릴 부르신 그의 뜻 따르리</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-box">Inter 1</span></div>
+      <div class="line">
+        <div class="chords">| G/B   C    | Dsus4      |  %         | G/B   C    | Dsus4      |  %         |</div>
+        <div class="lyrics" style="text-align:right;color:#6b7280;">(우리)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">P</span>
+        <span class="sec-cue">1st: BREAK / 2nd: KEEP CRESC.</span>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7   G/B  | C          |  %         | Am7   G/B  | C          |  %         |</div>
+        <div class="lyrics">함께 이어져 그의 성전으로 자라자 (선을)</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7   G/B  | C          |  %         | F                    | Dsus4                |</div>
+        <div class="lyrics">이뤄 다 함께 서로 사랑을 행하자 (사랑과 진실)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">C1</span>
+        <span class="sec-cue">2nd에만 이 섹션</span>
+      </div>
+      <div class="line">
+        <div class="chords">| G          |  %         | C          | Em7        | D          |</div>
+        <div class="lyrics">이 서로 마주하는 그 날에</div>
+      </div>
+      <div class="line">
+        <div class="chords">| G          |  %         | C          | F    Em    | D          |</div>
+        <div class="lyrics">공의와 평화가 이제야 입을 맞추네</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-box">C2</span></div>
+      <div class="line">
+        <div class="chords">| Em7                  |  %         | C          | D    B/D#  | Em7        |</div>
+        <div class="lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7                  | G/B        | C <span class="cue-inline">HOLD→</span>  | Dsus4 <span class="cue-inline">in→</span> |</div>
+        <div class="lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">Inter 2</span>
+        <span class="sec-cue">1. 반복 → 9마디로</span>
+      </div>
+      <div class="line">
+        <div class="chords">| G/B   C    | Dsus4      |  %         | G/B   C    | Dsus4      |  %         |</div>
+      </div>
+    </div>
+
+    <div class="map-bar">
+      <span>코드 변환표 (원곡 → Capo 3):</span>
+      <span>B♭→G</span>
+      <span>B♭/D→G/B</span>
+      <span>E♭→C</span>
+      <span>F→D</span>
+      <span>Fsus4→Dsus4</span>
+      <span>Gm7→Em7</span>
+      <span>Gm→Em</span>
+      <span>Cm7→Am7</span>
+      <span>A♭→F</span>
+      <span>D/F♯→B/D♯</span>
+    </div>
+  </div>
+
+  <!-- Page 2 -->
+  <div class="page">
+    <div class="header">
+      <div class="title-area">
+        <h1>화해를 전하리 (계속)</h1>
+        <div class="sub"><span class="capo-pill">CAPO 3 · G폼</span> 원곡 B♭ Key에서 3반음 내림 (♩ = 150)</div>
+      </div>
+      <div class="meta">
+        <strong>2/2쪽</strong> · B1 ~ Outro<br/>
+        * C2'', C2'''는 <strong>겨집 2일차.pdf</strong> 버전 기준
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">Inter 3</span>
+        <span class="sec-cue">2.</span>
+      </div>
+      <div class="line">
+        <div class="chords">| G          |  %         | G/B   C    | Dsus4      | G          |  %         | G/B   C    | D          |</div>
+        <div class="lyrics" style="text-align:right;color:#6b7280;">(우리)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">B1</span>
+        <span class="sec-cue">피아노, 신디, 어쿠만</span>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7        | G/B        | C          |  %         |</div>
+        <div class="lyrics">함께 이어져 그의 성전으로 자라자 (우리)</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7        | G/B        | C <span class="cue-inline">ALL in→</span> |  %         |</div>
+        <div class="lyrics">함께 이어져 그의 성전으로 자라자 (우리)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-box">B2</span></div>
+      <div class="line">
+        <div class="chords">| Am7   G/B  | C          |  %         | Am7   G/B  | C          |  %         |</div>
+        <div class="lyrics">함께 이어져 그의 성전으로 자라자 (선을)</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7   G/B  | C          |  %         | F                    | Dsus4                |</div>
+        <div class="lyrics">이뤄 다 함께 서로 사랑을 행하자 (사랑과 진실)</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">C1'</span>
+        <span class="sec-cue">BREAK 어쿠만</span>
+      </div>
+      <div class="line">
+        <div class="chords">| G <span class="cue-inline">BREAK</span>    | <span class="cue-inline">어쿠만</span> C  | Em7        | D          |</div>
+        <div class="lyrics">이 서로 마주하는 그 날에</div>
+      </div>
+      <div class="line">
+        <div class="chords">| G          |  %         | C <span class="cue-inline">섹션→</span>   | F    Em    | D          |</div>
+        <div class="lyrics">공의와 평화가 이제야 입을 맞추네</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">C2'</span>
+        <span class="sec-cue">서서히 고조</span>
+      </div>
+      <div class="line">
+        <div class="chords">| Em7                  |  %         | C          | D    B/D#  | Em7        |</div>
+        <div class="lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7                  | G/B        | C          | Dsus4      |</div>
+        <div class="lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">C2''</span>
+        <span class="sec-cue">8비트로 달리기</span>
+      </div>
+      <div class="line">
+        <div class="chords">| Em7                  |  %         | C          | D    B/D#  | Em7        |</div>
+        <div class="lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7                  | G/B        | C          | Dsus4      |</div>
+        <div class="lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <span class="sec-box">C2'''</span>
+        <span class="sec-cue">섹션→</span>
+      </div>
+      <div class="line">
+        <div class="chords">| Em7                  |  %         | C          | D <span class="cue-inline">섹션→</span> B/D# | Em7        |</div>
+        <div class="lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div>
+      </div>
+      <div class="line">
+        <div class="chords">| Am7                  | G/B        | C          | Dsus4      |</div>
+        <div class="lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span class="sec-box">Outro</span></div>
+      <div class="line">
+        <div class="chords">| G/B   C    | Dsus4      |  %         | G/B   C    | Dsus4      |  %         |</div>
+        <div class="chords">| G/B   C    | Dsus4      |  %         | G/B   C    | Dsus4      |  %         |</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

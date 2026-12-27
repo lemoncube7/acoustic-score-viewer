@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>어쿠 악보뷰어 — 노트북 라이브 악보</title>
+  <!-- PDF.js (온라인 시 자동 로드, 오프라인 시 내장 PDF 보기 지원) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- 업로드하신 8개 PDF 내장 데이터 (더블클릭만으로 즉시 악보 로드) -->
+  <script src="pdfs_data.js"></script>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #151921;
+      --surface-2: #1d232f;
+      --border: #2a3242;
+      --text: #eef2f7;
+      --text-muted: #9aa6b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --topbar-h: 54px;
+      --bottombar-h: 52px;
+      --brightness: 1;
+      --invert: 0;
+      --sepia: 0;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ===== App Shell ===== */
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* ===== Top Bar ===== */
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      z-index: 30;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .app.chrome-hidden .topbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .app.chrome-hidden .bottombar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--accent);
+      white-space: nowrap;
+      margin-right: 4px;
+      letter-spacing: -0.02em;
+    }
+    .brand svg { width: 18px; height: 18px; }
+
+    button, .btn, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    button:hover, .btn:hover, select:hover {
+      background: #252d3c;
+      border-color: #3c485e;
+    }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+      font-weight: 700;
+    }
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    button.icon-only {
+      padding: 6px 8px;
+      min-width: 32px;
+      justify-content: center;
+    }
+    select {
+      max-width: 210px;
+      text-overflow: ellipsis;
+      outline: none;
+    }
+
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      padding: 4px 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .now-playing:hover { border-color: var(--accent); }
+    .song-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .badge.key {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .badge.capo {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    /* ===== Form Banner ===== */
+    .form-banner {
+      background: #12161f;
+      border-bottom: 1px solid var(--border);
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #fde68a;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      z-index: 20;
+    }
+    .form-banner.hidden { display: none; }
+    .form-banner .label {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .form-banner .form-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== Stage ===== */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .pages-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 10px;
+      overflow: auto;
+    }
+    .pages-wrap.mode-1 .page-slot:nth-child(2),
+    .pages-wrap.mode-1 .page-slot:nth-child(3) { display: none; }
+    .pages-wrap.mode-2 .page-slot:nth-child(3) { display: none; }
+
+    .page-slot {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-width: 0;
+    }
+    .pages-wrap.mode-1 .page-slot { width: 100%; }
+    .pages-wrap.mode-2 .page-slot { width: calc(50% - 5px); }
+    .pages-wrap.mode-3 .page-slot { width: calc(33.333% - 7px); }
+
+    .page-media-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      background: #ffffff;
+    }
+    .page-media-wrap.zoomed {
+      max-width: none;
+      max-height: none;
+    }
+    .page-media-wrap canvas.score-canvas,
+    .page-media-wrap img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(100vh - var(--topbar-h) - var(--bottombar-h) - 54px);
+      width: auto;
+      height: auto;
+      filter: brightness(var(--brightness)) invert(var(--invert)) sepia(var(--sepia));
+      transition: filter 0.15s ease;
+    }
+    .app.chrome-hidden .page-media-wrap canvas.score-canvas,
+    .app.chrome-hidden .page-media-wrap img {
+      max-height: calc(100vh - 18px);
+    }
+    .page-media-wrap.zoomed canvas.score-canvas,
+    .page-media-wrap.zoomed img {
+      max-width: none;
+      max-height: none;
+    }
+
+    /* ===== Annotation (Ink) Layer ===== */
+    canvas.ink-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      touch-action: none;
+      z-index: 5;
+    }
+    .app.ink-mode canvas.ink-layer {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+    .app.ink-mode .tap-zone {
+      pointer-events: none;
+      opacity: 0 !important;
+    }
+
+    /* ===== Floating Ink Toolbar ===== */
+    .ink-toolbar {
+      position: fixed;
+      bottom: calc(var(--bottombar-h) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(21, 25, 33, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      z-index: 55;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+    }
+    .ink-toolbar.open { display: flex; }
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+    .color-dot.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
+    .ink-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* ===== HTML Chord Sheet Page (Capo 3 Chart) ===== */
+    .chord-page {
+      width: 100%;
+      max-width: 820px;
+      height: 100%;
+      max-height: calc(100vh - var(--topbar-h) - var(--bottombar-h) - 48px);
+      overflow-y: auto;
+      background: #ffffff;
+      color: #111827;
+      padding: 18px 22px;
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+      filter: brightness(var(--brightness)) invert(var(--invert)) sepia(var(--sepia));
+      transition: filter 0.15s ease;
+    }
+    .chord-page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chord-page-head h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .chord-page-head .cp-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 99px;
+      padding: 1px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .cp-sec { margin-bottom: 9px; }
+    .cp-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .cp-box {
+      border: 1.8px solid #111827;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #f3f4f6;
+    }
+    .cp-cue {
+      font-size: 11px;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fee2e2;
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    .cp-line {
+      background: #f9fafb;
+      border-left: 3px solid #f59e0b;
+      padding: 3px 7px;
+      margin-bottom: 4px;
+      border-radius: 0 4px 4px 0;
+    }
+    .cp-chords {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: #b45309;
+      white-space: pre-wrap;
+    }
+    .cp-lyrics {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+    .cp-map {
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #78350f;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+
+    .group-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .page-slot .slot-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(12, 14, 18, 0.78);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.14);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    .page-slot:hover .slot-tag,
+    .show-slot-tags .slot-tag { opacity: 1; }
+
+    .page-slot.blank-slot {
+      opacity: 0.4;
+    }
+
+    /* ===== Native PDF Fallback ===== */
+    .pdf-fallback-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      border-radius: 6px;
+    }
+
+    /* ===== Giant Click Zones for Live Turning ===== */
+    .tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16%;
+      min-width: 72px;
+      max-width: 160px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.18s ease, background 0.18s ease;
+    }
+    .tap-zone.left {
+      left: 0;
+      justify-content: flex-start;
+      padding-left: 14px;
+    }
+    .tap-zone.right {
+      right: 0;
+      justify-content: flex-end;
+      padding-right: 14px;
+    }
+    .tap-zone:hover {
+      opacity: 1;
+      background: linear-gradient(90deg, rgba(0,0,0,0.28), transparent);
+    }
+    .tap-zone.right:hover {
+      background: linear-gradient(270deg, rgba(0,0,0,0.28), transparent);
+    }
+    .tap-chevron {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 19, 27, 0.82);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 300;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+
+    /* ===== Empty / Setlist Dashboard ===== */
+    .dashboard {
+      width: 100%;
+      height: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 24px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drop-hero {
+      border: 2px dashed var(--border);
+      background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(29,35,47,0.65));
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-hero.dragover {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .drop-hero h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .drop-hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .setlist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .song-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .song-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .song-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .song-card-page {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .song-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .song-card-form {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .song-card-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ===== Bottom Bar ===== */
+    .bottombar {
+      height: var(--bottombar-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      z-index: 30;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .page-pills {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      scrollbar-width: thin;
+    }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill:hover { color: var(--text); border-color: #46536b; }
+    .pill.current {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111;
+    }
+    .pill.blank {
+      opacity: 0.4;
+      border-style: dashed;
+    }
+    .page-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== Floating Panels ===== */
+    .drawer {
+      position: fixed;
+      top: calc(var(--topbar-h) + 10px);
+      right: 12px;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - var(--topbar-h) - var(--bottombar-h) - 24px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      z-index: 50;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      display: none;
+    }
+    .drawer.open { display: block; }
+    .drawer h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--accent); }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+    .key-btn {
+      padding: 6px 2px;
+      font-size: 12px;
+      justify-content: center;
+    }
+    .capo-result {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .capo-big {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-hover);
+      margin-bottom: 6px;
+    }
+    .chord-table {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chord-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 7px;
+      text-align: center;
+    }
+    .chord-cell .deg { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+    .chord-cell .ch { font-size: 13.5px; font-weight: 800; color: var(--text); margin-top: 1px; }
+    .chord-cell .orig { font-size: 10px; color: #94a3b8; }
+
+    .rec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    /* ===== Overview Grid Modal ===== */
+    .overview-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.94);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      padding: 18px 22px;
+    }
+    .overview-overlay.open { display: flex; }
+    .overview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .overview-head h2 { margin: 0; font-size: 18px; }
+    .overview-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      align-content: start;
+    }
+    .thumb-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .thumb-card:hover { transform: translateY(-2px); border-color: #64748b; }
+    .thumb-card.current { border-color: var(--accent); }
+    .thumb-card.blank { opacity: 0.45; }
+    .thumb-img-box {
+      aspect-ratio: 3 / 4;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-img-box canvas, .thumb-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .thumb-meta {
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    .thumb-meta .t-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .thumb-meta .t-sub {
+      color: var(--text-muted);
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottombar-h) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(21, 25, 33, 0.94);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Full-window drag highlight ===== */
+    .drop-veil {
+      position: fixed;
+      inset: 0;
+      background: rgba(245, 158, 11, 0.14);
+      border: 4px dashed var(--accent);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-hover);
+      pointer-events: none;
+      backdrop-filter: blur(2px);
+    }
+    .drop-veil.active { display: flex; }
+
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      color: var(--text-muted);
+    }
+    .shortcut-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .shortcut-list strong { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .brand span { display: none; }
+      .song-title { max-width: 120px; }
+      .hide-sm { display: none; }
+      .topbar {
+        overflow-x: auto;
+        padding: 0 8px;
+        gap: 6px;
+        scrollbar-width: none;
+      }
+      .topbar::-webkit-scrollbar { display: none; }
+      .now-playing { flex-shrink: 0; }
+      select { max-width: 145px; }
+      .ink-toolbar {
+        max-width: calc(100vw - 16px);
+        overflow-x: auto;
+        border-radius: 14px;
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="group">
+        <div class="brand" title="어쿠스틱 기타 라이브 악보 뷰어">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <span>어쿠 악보뷰어</span>
+        </div>
+
+        <input type="file" id="fileInput" accept=".pdf,image/*" multiple hidden />
+        <button class="primary" id="btnOpen" title="PDF 또는 악보 이미지 열기">📂 악보 열기</button>
+
+        <select id="setlistSelect" title="콘티/파일 선택"></select>
+        <button class="icon-only" id="btnRenameSetlist" title="현재 파일 이름 바꾸기">✎</button>
+      </div>
+
+      <div class="now-playing" id="nowPlaying" title="클릭해서 현재 페이지 곡 제목 / 키 / 송폼 메모 수정">
+        <span class="song-title" id="curTitle">콘티를 선택하거나 PDF를 열어주세요</span>
+        <span class="badge key" id="curKey" style="display:none;"></span>
+        <span class="badge capo" id="curCapo" style="display:none;"></span>
+        <span class="badge hide-sm" id="curBpm" style="display:none;"></span>
+      </div>
+
+      <div class="group">
+        <button id="btnLayout" title="화면 구성 / 어떤 페이지를 묶어볼지 설정 (L)">구성</button>
+        <button id="btnInk" title="필기 모드 켜기/끄기 (P)">✎ 필기</button>
+        <button id="btnOverview" class="hide-sm" title="전체 페이지 한눈에 보기 (O)">미리보기</button>
+        <button id="btnCapo" title="카포 / 키 변환 계산기 (C)">카포</button>
+        <button id="btnSync" class="hide-sm" title="폰↔노트북 페이지 실시간 연동 (로컬 서버 실행 시)">연동</button>
+        <button id="btnLight" title="무대 밝기 / 야간 반전 (M)">조명</button>
+        <button id="btnFull" title="전체화면 (F)">⛶ 전체화면</button>
+      </div>
+    </header>
+
+    <!-- Song Form Banner -->
+    <div class="form-banner hidden" id="formBanner">
+      <span class="label">SONG FORM</span>
+      <span class="form-text" id="formBannerText"></span>
+      <button class="icon-only" id="btnEditBanner" title="송폼 / 곡 메모 수정" style="padding:2px 6px;font-size:11px;">✎</button>
+    </div>
+
+    <!-- Main Stage -->
+    <main class="stage" id="stage">
+      <!-- Click-to-turn zones -->
+      <div class="tap-zone left" id="tapPrev" title="이전 페이지 (←)">
+        <div class="tap-chevron">‹</div>
+      </div>
+      <div class="tap-zone right" id="tapNext" title="다음 페이지 (→ / Space)">
+        <div class="tap-chevron">›</div>
+      </div>
+
+      <!-- Canvas / Image Pages (up to 3-up) -->
+      <div class="pages-wrap mode-2" id="pagesWrap" style="display:none;">
+        <div class="page-slot" id="slot0">
+          <div class="slot-tag" id="slotTag0"></div>
+        </div>
+        <div class="page-slot" id="slot1">
+          <div class="slot-tag" id="slotTag1"></div>
+        </div>
+        <div class="page-slot" id="slot2">
+          <div class="slot-tag" id="slotTag2"></div>
+        </div>
+      </div>
+
+      <!-- Dashboard / Preset Setlist View -->
+      <div class="dashboard" id="dashboard"></div>
+    </main>
+
+    <!-- Bottom Bar -->
+    <footer class="bottombar">
+      <div class="group">
+        <button id="btnPrevSong" class="hide-sm" title="이전 곡 (Shift + ←)">⏮ 이전 곡</button>
+        <button id="btnPrev" title="이전 페이지 (← / Backspace)">◀ 이전</button>
+      </div>
+
+      <div class="page-pills" id="pagePills"></div>
+
+      <div class="group">
+        <div class="page-counter" id="pageCounter">0 / 0</div>
+        <button id="btnNext" title="다음 페이지 (→ / Space)">다음 ▶</button>
+        <button id="btnNextSong" class="hide-sm" title="다음 곡 (Shift + →)">다음 곡 ⏭</button>
+        <button id="btnSettings" class="icon-only" title="단축키 및 옵션">⚙</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Ink (Annotation) Toolbar -->
+  <div class="ink-toolbar" id="inkToolbar">
+    <button class="color-dot active" data-color="#ef4444" style="background:#ef4444;" title="빨강"></button>
+    <button class="color-dot" data-color="#3b82f6" style="background:#3b82f6;" title="파랑"></button>
+    <button class="color-dot" data-color="#a855f7" style="background:#a855f7;" title="보라"></button>
+    <button class="color-dot" data-color="#facc15" data-alpha="0.45" style="background:#facc15;" title="형광 노랑"></button>
+    <button class="color-dot" data-color="#111827" style="background:#111827;" title="검정"></button>
+    <div class="ink-sep"></div>
+    <button id="btnInkEraser" title="지우개">지우개</button>
+    <button data-size="2.5" class="ink-size">가늘게</button>
+    <button data-size="5" class="ink-size active">보통</button>
+    <button data-size="14" class="ink-size">굵게</button>
+    <div class="ink-sep"></div>
+    <button id="btnInkUndo" title="실행 취소">↩ 취소</button>
+    <button id="btnInkClear" title="현재 화면 필기 지우기">🗑 지우기</button>
+    <button class="primary" id="btnInkDone" title="필기 모드 종료 (P)">완료</button>
+  </div>
+
+  <!-- Layout / Custom Grouping Drawer -->
+  <aside class="drawer" id="layoutDrawer">
+    <h2>
+      <span>🧩 화면 구성 (묶어보기)</span>
+      <button class="icon-only" data-close="layoutDrawer">✕</button>
+    </h2>
+    <div class="field">
+      <label>기본 보기 방식</label>
+      <div class="group" style="width:100%;">
+        <button id="btnMode1" style="flex:1;justify-content:center;">1쪽</button>
+        <button id="btnMode2" class="active" style="flex:1;justify-content:center;">2쪽</button>
+        <button id="btnMode3" style="flex:1;justify-content:center;">3쪽</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>현재 파일 직접 묶기 (예: <span class="kbd">1-2-3, 4-5, 6, 7-8</span>)</label>
+      <input type="text" id="customGroupInput" placeholder="예: 1-2, 3-4, 5" />
+      <div class="group-chips" id="groupPresets"></div>
+    </div>
+    <div class="group" style="width:100%;">
+      <button class="primary" id="btnApplyGroups" style="flex:1.4;justify-content:center;">이 구성 적용</button>
+      <button id="btnClearGroups" style="flex:1;justify-content:center;">자동으로</button>
+    </div>
+    <div style="font-size:11.5px;color:var(--text-muted);margin-top:10px;line-height:1.45;">
+      ※ 직접 묶기를 적용하면 <span class="kbd">←</span> / <span class="kbd">→</span> 넘길 때마다 지정한 묶음 단위로 넘어갑니다. 설정은 파일별로 자동 저장됩니다.
+    </div>
+  </aside>
+
+  <!-- Capo Calculator Drawer -->
+  <aside class="drawer" id="capoDrawer">
+    <h2>
+      <span>🎸 어쿠스틱 카포 계산기</span>
+      <button class="icon-only" data-close="capoDrawer">✕</button>
+    </h2>
+    <div class="field">
+      <label>원곡 키 (Original Key)</label>
+      <div class="key-grid" id="origKeyGrid"></div>
+    </div>
+    <div class="field">
+      <label>카포 프렛 (Capo): <strong id="capoFretVal" style="color:var(--accent-hover);">0 (오픈)</strong></label>
+      <input type="range" id="capoRange" min="0" max="9" value="0" />
+      <div class="rec-chips" id="recCapoChips"></div>
+    </div>
+    <div class="capo-result">
+      <div class="capo-big" id="capoSummary">C Key · 오픈 연주</div>
+      <div style="font-size:12px;color:var(--text-muted);">주요 다이아토닉 코드 변환 (기타 잡기 편한 폼 기준)</div>
+      <div class="chord-table" id="chordTable"></div>
+    </div>
+  </aside>
+
+  <!-- Stage Lighting Drawer -->
+  <aside class="drawer" id="lightDrawer">
+    <h2>
+      <span>💡 무대 조명 & 보기 옵션</span>
+      <button class="icon-only" data-close="lightDrawer">✕</button>
+    </h2>
+    <div class="field">
+      <label>화면 밝기 (어두운 기도회 눈부심 방지): <strong id="brightVal">100%</strong></label>
+      <input type="range" id="brightRange" min="45" max="110" value="100" />
+    </div>
+    <div class="field">
+      <label>야간 반전 (검은 배경 / 흰 악보)</label>
+      <button id="btnInvert" style="width:100%;justify-content:center;">야간 반전 끄기</button>
+    </div>
+    <div class="field">
+      <label>따뜻한 종이 톤 (눈 피로 감소)</label>
+      <button id="btnSepia" style="width:100%;justify-content:center;">따뜻한 톤 끄기</button>
+    </div>
+    <div class="field">
+      <label>줌 (확대/축소)</label>
+      <div class="group" style="width:100%;">
+        <button id="btnZoomOut" style="flex:1;justify-content:center;">－</button>
+        <button id="btnZoomFit" style="flex:1.4;justify-content:center;">화면 맞춤</button>
+        <button id="btnZoomIn" style="flex:1;justify-content:center;">＋</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Page Note / Metadata Drawer -->
+  <aside class="drawer" id="noteDrawer">
+    <h2>
+      <span>✎ 현재 페이지 곡 메모</span>
+      <button class="icon-only" data-close="noteDrawer">✕</button>
+    </h2>
+    <div class="field">
+      <label>곡 제목</label>
+      <input type="text" id="noteTitle" placeholder="예: 화해를 전하리" />
+    </div>
+    <div class="group" style="width:100%;margin-bottom:12px;">
+      <div class="field" style="flex:1;margin:0;">
+        <label>원곡 Key</label>
+        <input type="text" id="noteKey" placeholder="예: Bb" />
+      </div>
+      <div class="field" style="flex:1;margin:0;">
+        <label>BPM</label>
+        <input type="text" id="noteBpm" placeholder="예: 150" />
+      </div>
+      <div class="field" style="flex:1;margin:0;">
+        <label>Capo</label>
+        <input type="text" id="noteCapo" placeholder="예: 3 (G폼)" />
+      </div>
+    </div>
+    <div class="field">
+      <label>송폼 (상단 배너에 크게 표시)</label>
+      <textarea id="noteForm" rows="2" placeholder="예: 8 - V - P.C - C - C - 8"></textarea>
+    </div>
+    <div class="field">
+      <label>메모 (키업 / 반복 / 시간 등)</label>
+      <input type="text" id="noteMemo" placeholder="예: 4분 40초, V4 키업" />
+    </div>
+    <div class="field">
+      <label>
+        <input type="checkbox" id="noteBlank" /> 이 페이지를 빈 페이지로 표시 (건너뛰기)
+      </label>
+    </div>
+    <div class="group" style="width:100%;">
+      <button class="primary" id="btnSaveNote" style="flex:1;justify-content:center;">저장</button>
+      <button id="btnResetNote" style="flex:1;justify-content:center;">초기화</button>
+    </div>
+  </aside>
+
+  <!-- Settings / Shortcuts Drawer -->
+  <aside class="drawer" id="settingsDrawer">
+    <h2>
+      <span>⚙ 설정 & 단축키</span>
+      <button class="icon-only" data-close="settingsDrawer">✕</button>
+    </h2>
+    <div class="field">
+      <label><input type="checkbox" id="chkSkipBlank" checked /> 빈 페이지 자동 건너뛰기</label>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="chkShowBanner" checked /> 상단 송폼 배너 표시</label>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="chkWheelTurn" checked /> 마우스 휠로 페이지 넘기기</label>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" id="chkAutoHide" /> 2쪽 보기 시 상단/하단 바 자동 숨김 버튼 안내 (<span class="kbd">H</span>)</label>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+    <div class="shortcut-list">
+      <span class="kbd">→ / Space / PgDn</span><strong>다음 페이지 (블루투스 페달 호환)</strong>
+      <span class="kbd">← / Backspace / PgUp</span><strong>이전 페이지</strong>
+      <span class="kbd">Shift + → / ←</span><strong>다음 / 이전 곡으로 바로 이동</strong>
+      <span class="kbd">1 ~ 9</span><strong>해당 번호 페이지로 점프</strong>
+      <span class="kbd">D</span><strong>1쪽 / 2쪽 / 3쪽 전환</strong>
+      <span class="kbd">L</span><strong>화면 구성(직접 묶기) 열기</strong>
+      <span class="kbd">P</span><strong>필기 모드 켜기/끄기</strong>
+      <span class="kbd">O</span><strong>전체 페이지 미리보기</strong>
+      <span class="kbd">C</span><strong>카포 계산기 열기/닫기</strong>
+      <span class="kbd">S</span><strong>송폼 배너 숨기기/보이기</strong>
+      <span class="kbd">M</span><strong>무대 조명 / 야간 반전</strong>
+      <span class="kbd">H</span><strong>상·하단 바 숨기기 (악보 최대화)</strong>
+      <span class="kbd">F</span><strong>전체화면</strong>
+    </div>
+  </aside>
+
+  <!-- Overview Grid -->
+  <div class="overview-overlay" id="overviewOverlay">
+    <div class="overview-head">
+      <h2>전체 페이지 한눈에 보기</h2>
+      <button id="btnCloseOverview">닫기 (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- Drag & Drop Veil -->
+  <div class="drop-veil" id="dropVeil">여기에 PDF 또는 악보 이미지를 놓으세요</div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // Preset Metadata (업로드하신 2027 JDM 겨울집회 콘티 7종 정보 반영)
+    // 실제 PDF를 열거나 드래그하면 해당 콘티와 1:1로 자동 연결해 볼 수 있습니다.
+    // =========================================================================
+    const PRESET_SETLISTS = [
+      {
+        id: 'start',
+        name: '겨집 시작예배.pdf',
+        pages: [
+          { page: 1, title: '한결같은 주의 사랑이', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '4 - V - V - 4 - V(1학년) - 4 - V(2학년) - 4 - V(3,4학년) - 4 - V(예비대학부) - V(다같이) - V(rit.)', memo: '학년별 파트' },
+          { page: 2, title: '성령이여 내 영혼을', key: 'F', bpm: '106', capo: '3 (D폼)', form: '8 - V - P.C - C - C - 8 - V - P.C - P.C - C - C - C - 8', memo: '' },
+          { page: 3, title: '예수 하나님의 공의', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '4 - V1 - C - V2 - C - C', memo: '' },
+          { page: 4, title: '(빈 페이지)', blank: true }
+        ]
+      },
+      {
+        id: 'day1',
+        name: '겨집 1일차.pdf',
+        pages: [
+          { page: 1, title: '날 찾으신 주의 은혜 (1/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '8 - V - P.C - C - 4 - V - P.C - C - P.C2 - C2 - Tag', memo: '4분 40초' },
+          { page: 2, title: '날 찾으신 주의 은혜 (2/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: 'P.C2 - C2 - Tag', memo: '' },
+          { page: 3, title: '나는 주의 친구', key: 'C', bpm: '132', capo: '오픈 / 5(G)', form: '8 - V - C - 2 - V - C - 8 - B - B - C - 넘쳐흐르는', memo: '4분 40초' },
+          { page: 4, title: '춤추는 세대', key: 'C', bpm: '', capo: '오픈 / 5(G)', form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', memo: '' },
+          { page: 5, title: '사랑한다 말하시네', key: 'A', bpm: '62', capo: '오픈 / 2(G)', form: '5 - V - C - V - V - C - C - 1 - B - C - C', memo: '' },
+          { page: 6, title: '그리스도 안에서', key: 'A', bpm: '66', capo: '오픈 / 2(G)', form: 'C - 5 - V - C - C - 1 - B - C - C', memo: 'In Christ' }
+        ]
+      },
+      {
+        id: 'day1_1',
+        name: '겨집 1일차 (1).pdf',
+        pages: [
+          { page: 1, title: '날 찾으신 주의 은혜 (1/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '8 - V - P.C - C - 4 - V - P.C - C - P.C2 - C2 - Tag', memo: '4분 40초' },
+          { page: 2, title: '날 찾으신 주의 은혜 (2/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: 'P.C2 - C2 - Tag', memo: '' },
+          { page: 3, title: '나는 주의 친구', key: 'C', bpm: '132', capo: '오픈 / 5(G)', form: '8 - V - C - 2 - V\' - C - 8 - B - B - C - 넘쳐흐르는 2', memo: '4분 40초' },
+          { page: 4, title: '춤추는 세대', key: 'C', bpm: '', capo: '오픈 / 5(G)', form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', memo: '' },
+          { page: 5, title: '사랑한다 말하시네', key: 'A', bpm: '62', capo: '오픈 / 2(G)', form: '5 - V - C - V - C - C - 1 - B - C - C', memo: '' },
+          { page: 6, title: '그리스도 안에서', key: 'A', bpm: '66', capo: '오픈 / 2(G)', form: 'C - B - C - C', memo: 'In Christ' }
+        ]
+      },
+      {
+        id: 'day2',
+        name: '겨집 2일차.pdf',
+        pages: [
+          { page: 1, title: '화해를 전하리 (1/3)', key: 'Bb', bpm: '150', capo: '3 (G폼)', form: 'Intro - V - Inter1 - P - C1 - C2', memo: '' },
+          { page: 2, title: '화해를 전하리 (2/3)', key: 'Bb', bpm: '150', capo: '3 (G폼)', form: 'Inter3 - B1 - B2 - C1\' - C2\'', memo: '' },
+          { page: 3, title: '화해를 전하리 (3/3)', key: 'Bb', bpm: '150', capo: '3 (G폼)', form: 'C2\'\'(8비트로 달리기) - C2\'\'\' - Outro', memo: '' },
+          { page: 4, title: '우리가 주를 더욱 사랑하고 (1/2)', key: 'E', bpm: '140', capo: '오픈 / 2(D)', form: 'ITR - V - P - C - ITL1', memo: '' },
+          { page: 5, title: '우리가 주를 더욱 사랑하고 (2/2)', key: 'E', bpm: '140', capo: '오픈 / 2(D)', form: 'ITL2 - B - B - C* - C - bis.', memo: '' },
+          { page: 6, title: '우리 주 안에서 노래하며', key: 'A', bpm: '', capo: '오픈 / 2(G)', form: '1 - C - 10 - V - C - 4 - V - C - B - C - C - 4 - C2 - C2', memo: '도돌이 X' },
+          { page: 7, title: '함께 지어져 가네', key: 'F→G', bpm: '', capo: '3(D)→오픈', form: '4 - V - C - 4 - V - C - C - C(키업) - C - 예수 하나님의 공의 C', memo: '후반 G키 업' },
+          { page: 8, title: '예수 하나님의 공의', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '4 - V1 - V2 - C - C', memo: '' }
+        ]
+      },
+      {
+        id: 'day3',
+        name: '겨집 3일차.pdf',
+        pages: [
+          { page: 1, title: '성령이여 내 영혼을', key: 'F', bpm: '106', capo: '3 (D폼)', form: '8 - V - P.C - C - C - 8 - V - P.C - P.C - C - C - C - 8', memo: 'Capo 5 (C폼) 가능' },
+          { page: 2, title: '우리가 주를 더욱 사랑하고 (1/2)', key: 'E', bpm: '140', capo: '오픈 / 2(D)', form: 'ITR - V - P - C - ITL1', memo: '2페이지 펼침 추천' },
+          { page: 3, title: '우리가 주를 더욱 사랑하고 (2/2)', key: 'E', bpm: '140', capo: '오픈 / 2(D)', form: 'ITL2 - B - B - C* - C - bis.', memo: '피아노 only → ALL in' },
+          { page: 4, title: '춤추는 세대', key: 'C', bpm: '', capo: '오픈 / 5(G)', form: '8 - V - P.C - C - C - 8 - V - P.C - P.C - C - C - C', memo: 'Dancing Generation' },
+          { page: 5, title: '우리는 주의 움직이는 교회', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '9 - V - 4 - V - C - 2 - V - C1 - C2 - 선한 능력으로 I', memo: 'Intro D2 → E 전조' },
+          { page: 6, title: '선한 능력으로', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '8 - V1 - V2 - C - V3 - V3 - C - V4 - C - C', memo: '6/8 박자' }
+        ]
+      },
+      {
+        id: 'festival',
+        name: '페스티벌.pdf',
+        pages: [
+          { page: 1, title: '(빈 페이지)', blank: true },
+          { page: 2, title: '화해를 전하리 (1/2)', key: 'Bb', bpm: '150', capo: '3 (G폼)', form: 'Intro - V - Inter1 - P - C1 - C2 - Inter2', memo: 'Capo 3 = G폼 추천' },
+          { page: 3, title: '화해를 전하리 (2/2)', key: 'Bb', bpm: '150', capo: '3 (G폼)', form: 'Inter3 - B1 - B2 - C1\' - C2\'', memo: 'ALL in → 서서히 고조' },
+          { page: 4, title: '나는 주의 친구', key: 'C', bpm: '132', capo: '오픈 / 5(G)', form: '8 - V - C - 2 - V\' - C - 8 - B - B - C - 넘쳐흐르는 2', memo: '4분 40초' },
+          { page: 5, title: '춤추는 세대', key: 'C', bpm: '', capo: '오픈 / 5(G)', form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', memo: '' },
+          { page: 6, title: '우리가 주를 더욱 사랑하고 (1/2)', key: 'E', bpm: '140', capo: '오픈 / 2(D)', form: 'ITR - V - P - C - ITL1', memo: '' },
+          { page: 7, title: '우리가 주를 더욱 사랑하고 (2/2)', key: 'E', bpm: '140', capo: '오픈 / 2(D)', form: 'ITL2 - B - B - C* - C - bis.', memo: '' },
+          { page: 8, title: '우리 주 안에서 노래하며', key: 'A', bpm: '', capo: '오픈 / 2(G)', form: '1 - C - 10 - V - C - 4 - V - C - B - C - 4 - C2 - C2', memo: '2 도돌이 X' }
+        ]
+      },
+      {
+        id: 'closing',
+        name: '겨집 마침예배.pdf',
+        pages: [
+          { page: 1, title: '(빈 페이지)', blank: true },
+          { page: 2, title: '날 찾으신 주의 은혜 (1/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '8 - V - P.C - C - 4 - V - P.C - C - P.C2 - C2 - Tag', memo: '4분 40초' },
+          { page: 3, title: '날 찾으신 주의 은혜 (2/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: 'P.C2 - C2 - Tag', memo: 'rit.' },
+          { page: 4, title: '우리는 주의 움직이는 교회', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '9 - V - 4 - V - C - 2 - V - C1 - C2 - 선한 능력으로 I', memo: '' },
+          { page: 5, title: '선한 능력으로', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '8 - V1 - V2 - C - V3 - V3 - C - V4(키업) - C - C', memo: 'V4 키업 메모' }
+        ]
+      },
+      {
+        id: 'hwh-capo3',
+        name: '🎸 화해를 전하리 (Capo 3 · G폼 코드보)',
+        isChordChart: true,
+        pages: [
+          { page: 1, title: '화해를 전하리 — Capo 3 (1/2)', key: 'G폼 (원곡 Bb)', bpm: '150', capo: '3 (G폼)', form: 'Intro - V - Inter1 - P - C1 - C2 - Inter2', memo: '3반음 내림 코드보' },
+          { page: 2, title: '화해를 전하리 — Capo 3 (2/2)', key: 'G폼 (원곡 Bb)', bpm: '150', capo: '3 (G폼)', form: 'Inter3 - B1 - B2 - C1\' - C2\' - C2\'\' - C2\'\'\' - Outro', memo: '2쪽 펼침 추천' }
+        ]
+      }
+    ];
+
+    const CHORD_CHART_HTML = {
+      'hwh-capo3': [
+        `<div class="chord-page">
+          <div class="chord-page-head">
+            <h3>화해를 전하리 (1/2)</h3>
+            <span class="cp-badge">CAPO 3 · G폼 (원곡 B♭, ♩=150)</span>
+          </div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Intro</span><span class="cp-cue">어쿠, 베이스만</span></div>
+            <div class="cp-line"><div class="cp-chords">| G       | %       | G/B  C  | Dsus4   | G       | %       | G/B  C  | Dsus4   |</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">V</span></div>
+            <div class="cp-line"><div class="cp-chords">| G             | %             | %             | G/B  C  Dsus4 |</div><div class="cp-lyrics">우리가 세상에 화해를 전하리</div></div>
+            <div class="cp-line"><div class="cp-chords">| G             | %             | %             | G/B  C  Dsus4 |</div><div class="cp-lyrics">주가 우리 계명하신 것처럼</div></div>
+            <div class="cp-line"><div class="cp-chords">| Em7           | %             | C             | %             |</div><div class="cp-lyrics">그가 이뤄내신 평화를 외치리</div></div>
+            <div class="cp-line"><div class="cp-chords">| G/B  C        | Dsus4         | Am7           | C [BREAK]     |</div><div class="cp-lyrics">우릴 부르신 그의 뜻 따르리</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Inter 1</span></div>
+            <div class="cp-line"><div class="cp-chords">| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">P</span><span class="cp-cue">1st: BREAK / 2nd: KEEP CRESC.</span></div>
+            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | Am7  G/B | C       | %       |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (선을)</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | F             | Dsus4         |</div><div class="cp-lyrics">이뤄 다 함께 서로 사랑을 행하자 (사랑과 진실)</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C1</span><span class="cp-cue">2nd에만 이 섹션</span></div>
+            <div class="cp-line"><div class="cp-chords">| G       | %       | C       | Em7     | D       |</div><div class="cp-lyrics">이 서로 마주하는 그 날에</div></div>
+            <div class="cp-line"><div class="cp-chords">| G       | %       | C       | F  Em   | D       |</div><div class="cp-lyrics">공의와 평화가 이제야 입을 맞추네</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2</span></div>
+            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D  B/D# | Em7     |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C [HOLD→] | Dsus4 [in→] |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Inter 2</span><span class="cp-cue">1. 반복 → 9마디로</span></div>
+            <div class="cp-line"><div class="cp-chords">| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |</div></div></div>
+          <div class="cp-map"><span>변환:</span><span>B♭→G</span><span>B♭/D→G/B</span><span>E♭→C</span><span>F→D</span><span>Fsus4→Dsus4</span><span>Gm7→Em7</span><span>Cm7→Am7</span><span>A♭→F</span><span>D/F♯→B/D♯</span></div>
+        </div>`,
+        `<div class="chord-page">
+          <div class="chord-page-head">
+            <h3>화해를 전하리 (2/2)</h3>
+            <span class="cp-badge">B1 ~ Outro · CAPO 3 · G폼</span>
+          </div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Inter 3</span><span class="cp-cue">2.</span></div>
+            <div class="cp-line"><div class="cp-chords">| G       | %       | G/B  C  | Dsus4   | G       | %       | G/B  C  | D       |</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">B1</span><span class="cp-cue">피아노, 신디, 어쿠만</span></div>
+            <div class="cp-line"><div class="cp-chords">| Am7     | G/B     | C       | %       |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (우리)</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7     | G/B     | C [ALL in→] | %   |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (우리)</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">B2</span></div>
+            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | Am7  G/B | C       | %       |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (선을)</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | F             | Dsus4         |</div><div class="cp-lyrics">이뤄 다 함께 서로 사랑을 행하자 (사랑과 진실)</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C1'</span><span class="cp-cue">BREAK 어쿠만</span></div>
+            <div class="cp-line"><div class="cp-chords">| G [BREAK] | [어쿠만] C | Em7   | D       |</div><div class="cp-lyrics">이 서로 마주하는 그 날에</div></div>
+            <div class="cp-line"><div class="cp-chords">| G       | %       | C [섹션→] | F  Em | D       |</div><div class="cp-lyrics">공의와 평화가 이제야 입을 맞추네</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2'</span><span class="cp-cue">서서히 고조</span></div>
+            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D  B/D# | Em7     |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C       | Dsus4   |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2''</span><span class="cp-cue">8비트로 달리기</span></div>
+            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D  B/D# | Em7     |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C       | Dsus4   |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2'''</span><span class="cp-cue">섹션→</span></div>
+            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D [섹션→] B/D# | Em7 |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
+            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C       | Dsus4   |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
+          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Outro</span></div>
+            <div class="cp-line"><div class="cp-chords">| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |
+| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |</div></div></div>
+        </div>`
+      ]
+    };
+
+    const PRESET_GROUP_SUGGESTIONS = {
+      start:    [{ label: '1-2, 3', val: '1-2, 3' }, { label: '1, 2, 3 (한쪽씩)', val: '1, 2, 3' }],
+      day1:     [{ label: '날찾으신(1-2), 3-4, 5-6', val: '1-2, 3-4, 5-6' }, { label: '1-2, 3, 4, 5, 6', val: '1-2, 3, 4, 5, 6' }],
+      day1_1:   [{ label: '날찾으신(1-2), 3-4, 5-6', val: '1-2, 3-4, 5-6' }],
+      day2:     [{ label: '화해(1-2-3), 우주더(4-5), 6, 7-8', val: '1-2-3, 4-5, 6, 7-8' }, { label: '화해(1-2), 화해(3), 4-5, 6, 7-8', val: '1-2, 3, 4-5, 6, 7-8' }],
+      day3:     [{ label: '성령(1), 우주더(2-3), 4, 5-6', val: '1, 2-3, 4, 5-6' }, { label: '1-2, 3-4, 5-6', val: '1-2, 3-4, 5-6' }],
+      festival: [{ label: '화해(2-3), 4-5, 우주더(6-7), 8', val: '2-3, 4-5, 6-7, 8' }],
+      closing:  [{ label: '날찾으신(2-3), 4-5', val: '2-3, 4-5' }]
+    };
+
+    // =========================================================================
+    // State
+    // =========================================================================
+    const LS_KEY = 'acoustic_score_viewer_v1';
+    let prefs = loadPrefs();
+    let activeSetlistId = PRESET_SETLISTS[0].id;
+    let loadedDocs = new Map(); // id -> { name, type: 'pdf'|'images'|'fallback', pdfDoc, pageCount, images:[], blobUrl, blankPages:Set, renderCache:Map }
+    let customMeta = prefs.customMeta || {}; // `${setlistId}:${page}` -> {title,key,bpm,capo,form,memo,blank}
+    let customNames = prefs.customNames || {}; // setlistId -> display name
+    let customGroups = prefs.customGroups || {}; // setlistId -> [[1,2,3], [4,5], ...]
+    let inkData = prefs.inkData || {}; // `${setlistId}:${page}` -> dataURL
+    let inkMode = false;
+    let inkColor = '#ef4444';
+    let inkAlpha = 1;
+    let inkSize = 5;
+    let inkEraser = false;
+    let inkHistory = {}; // `${setlistId}:${page}` -> [prevDataURL, ...]
+    let activeGroupIndex = 0;
+    let currentPage = 1; // 1-indexed
+    let viewMode = prefs.viewMode || (window.innerWidth <= 820 ? 1 : 2); // phone defaults to 1-up
+    let zoomScale = 1;
+    let brightness = prefs.brightness ?? 100;
+    let inverted = !!prefs.inverted;
+    let sepiaOn = !!prefs.sepiaOn;
+    let skipBlank = prefs.skipBlank !== false;
+    let showBanner = prefs.showBanner !== false;
+    let wheelTurn = prefs.wheelTurn !== false;
+    let wheelLock = false;
+    let thumbRenderedFor = null;
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // =========================================================================
+    // DOM Refs
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const appEl = $('app');
+    const fileInput = $('fileInput');
+    const setlistSelect = $('setlistSelect');
+    const pagesWrap = $('pagesWrap');
+    const dashboard = $('dashboard');
+    const slot0 = $('slot0');
+    const slot1 = $('slot1');
+    const slot2 = $('slot2');
+    const slotTag0 = $('slotTag0');
+    const slotTag1 = $('slotTag1');
+    const slotTag2 = $('slotTag2');
+    const pagePills = $('pagePills');
+    const pageCounter = $('pageCounter');
+    const formBanner = $('formBanner');
+    const formBannerText = $('formBannerText');
+    const curTitle = $('curTitle');
+    const curKey = $('curKey');
+    const curCapo = $('curCapo');
+    const curBpm = $('curBpm');
+    const overviewOverlay = $('overviewOverlay');
+    const overviewGrid = $('overviewGrid');
+    const dropVeil = $('dropVeil');
+    const toastEl = $('toast');
+
+    // =========================================================================
+    // Persistence
+    // =========================================================================
+    function loadPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+    function savePrefs() {
+      prefs = {
+        viewMode, brightness, inverted, sepiaOn,
+        skipBlank, showBanner, wheelTurn, customMeta, customNames, customGroups, inkData
+      };
+      try { localStorage.setItem(LS_KEY, JSON.stringify(prefs)); } catch {}
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    // =========================================================================
+    // Setlist & Metadata helpers
+    // =========================================================================
+    function getAllSetlistEntries() {
+      const list = PRESET_SETLISTS.map(p => ({
+        id: p.id,
+        name: customNames[p.id] || p.name,
+        hasDoc: !!p.isChordChart || loadedDocs.has(p.id) || !!(window.EMBEDDED_PDFS && window.EMBEDDED_PDFS[p.id]),
+        preset: true
+      }));
+      for (const [id, doc] of loadedDocs.entries()) {
+        if (!PRESET_SETLISTS.some(p => p.id === id)) {
+          list.unshift({ id, name: customNames[id] || `📄 ${doc.name} (${doc.pageCount}p)`, hasDoc: true, preset: false });
+        }
+      }
+      return list;
+    }
+
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function ensureEmbeddedLoaded(id) {
+      if (loadedDocs.has(id)) return true;
+      const preset = getPreset(id);
+      if (preset && preset.isChordChart && CHORD_CHART_HTML[id]) {
+        loadedDocs.set(id, {
+          name: preset.name,
+          type: 'html',
+          htmlPages: CHORD_CHART_HTML[id],
+          pageCount: CHORD_CHART_HTML[id].length,
+          blankPages: new Set()
+        });
+        return true;
+      }
+      const emb = window.EMBEDDED_PDFS && window.EMBEDDED_PDFS[id];
+      if (!emb) return false;
+
+      const bytes = base64ToUint8Array(emb.base64);
+      if (!window.pdfjsLib) {
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
+        loadedDocs.set(id, {
+          name: emb.name,
+          type: 'fallback',
+          blobUrl,
+          pageCount: getPreset(id)?.pages.length || 1,
+          blankPages: new Set()
+        });
+        return true;
+      }
+
+      try {
+        const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+        loadedDocs.set(id, {
+          name: emb.name,
+          type: 'pdf',
+          pdfDoc,
+          pageCount: pdfDoc.numPages,
+          blankPages: new Set(),
+          renderCache: new Map()
+        });
+        detectBlankPages(id);
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast(`내장 PDF 로드 실패: ${err.message}`);
+        return false;
+      }
+    }
+
+    function rebuildSelect() {
+      const entries = getAllSetlistEntries();
+      setlistSelect.innerHTML = '';
+      for (const e of entries) {
+        const opt = document.createElement('option');
+        opt.value = e.id;
+        opt.textContent = e.preset && e.hasDoc ? `✅ ${e.name}` : e.name;
+        if (e.id === activeSetlistId) opt.selected = true;
+        setlistSelect.appendChild(opt);
+      }
+    }
+
+    function getPreset(id) {
+      return PRESET_SETLISTS.find(p => p.id === id) || null;
+    }
+
+    function getPageCount() {
+      const doc = loadedDocs.get(activeSetlistId);
+      if (doc) return doc.pageCount;
+      const preset = getPreset(activeSetlistId);
+      return preset ? preset.pages.length : 0;
+    }
+
+    function getPageMeta(pageNum) {
+      const preset = getPreset(activeSetlistId);
+      const base = (preset && preset.pages[pageNum - 1]) ? { ...preset.pages[pageNum - 1] } : {
+        page: pageNum,
+        title: `페이지 ${pageNum}`,
+        key: '', bpm: '', capo: '', form: '', memo: '', blank: false
+      };
+      const override = customMeta[`${activeSetlistId}:${pageNum}`];
+      const merged = override ? { ...base, ...override } : base;
+      const doc = loadedDocs.get(activeSetlistId);
+      if (doc && doc.blankPages && doc.blankPages.has(pageNum) && !(override && override.blank === false)) {
+        merged.blank = true;
+      }
+      return merged;
+    }
+
+    function isPageBlank(pageNum) {
+      return !!getPageMeta(pageNum).blank;
+    }
+
+    // =========================================================================
+    // File Loading (PDF / Images)
+    // =========================================================================
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      const pdfFiles = files.filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+      const imgFiles = files.filter(f => f.type.startsWith('image/'));
+
+      if (pdfFiles.length) {
+        for (const file of pdfFiles) {
+          await loadPdfFile(file);
+        }
+      }
+      if (imgFiles.length) {
+        await loadImageFiles(imgFiles);
+      }
+    }
+
+    function matchPresetIdForPdf(filename, pageCount) {
+      // If user is currently viewing a preset with matching page count and no doc yet, attach there!
+      const curPreset = getPreset(activeSetlistId);
+      if (curPreset && !loadedDocs.has(curPreset.id) && curPreset.pages.length === pageCount) {
+        return curPreset.id;
+      }
+      return `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    async function loadPdfFile(file) {
+      showToast(`"${file.name}" 불러오는 중...`);
+      const buf = await file.arrayBuffer();
+
+      // Fallback if PDF.js CDN failed (offline without cache)
+      if (!window.pdfjsLib) {
+        const blobUrl = URL.createObjectURL(file);
+        const id = `custom-${Date.now()}`;
+        loadedDocs.set(id, {
+          name: file.name,
+          type: 'fallback',
+          blobUrl,
+          pageCount: 1,
+          blankPages: new Set()
+        });
+        activeSetlistId = id;
+        currentPage = 1;
+        rebuildSelect();
+        renderAll();
+        showToast('오프라인 상태라 브라우저 내장 PDF 뷰어로 열었습니다.');
+        return;
+      }
+
+      try {
+        const pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+        const targetId = matchPresetIdForPdf(file.name, pdfDoc.numPages);
+        const docObj = {
+          name: file.name,
+          type: 'pdf',
+          pdfDoc,
+          pageCount: pdfDoc.numPages,
+          blankPages: new Set(),
+          renderCache: new Map()
+        };
+        loadedDocs.set(targetId, docObj);
+        activeSetlistId = targetId;
+        thumbRenderedFor = null;
+        currentPage = firstNonBlankPage(1);
+        rebuildSelect();
+        renderAll();
+        showToast(`"${file.name}" (${pdfDoc.numPages}쪽) 로드 완료!`);
+        // Auto-detect blank pages quietly in background
+        detectBlankPages(targetId);
+      } catch (err) {
+        console.error(err);
+        showToast(`PDF 열기 실패: ${err.message}`);
+      }
+    }
+
+    async function detectBlankPages(docId) {
+      const doc = loadedDocs.get(docId);
+      if (!doc || doc.type !== 'pdf') return;
+      const off = document.createElement('canvas');
+      const ctx = off.getContext('2d', { willReadFrequently: true });
+      for (let p = 1; p <= doc.pageCount; p++) {
+        try {
+          const page = await doc.pdfDoc.getPage(p);
+          const vp = page.getViewport({ scale: 0.15 });
+          off.width = Math.max(1, Math.floor(vp.width));
+          off.height = Math.max(1, Math.floor(vp.height));
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, off.width, off.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          const data = ctx.getImageData(0, 0, off.width, off.height).data;
+          let dark = 0;
+          const total = off.width * off.height;
+          for (let i = 0; i < data.length; i += 4) {
+            const lum = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+            if (lum < 238) dark++;
+          }
+          if (dark / total < 0.002) {
+            doc.blankPages.add(p);
+          }
+        } catch {}
+      }
+      if (activeSetlistId === docId) renderPills();
+    }
+
+    async function loadImageFiles(imgFiles) {
+      imgFiles.sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+      const urls = imgFiles.map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }));
+      const id = `imgs-${Date.now()}`;
+      loadedDocs.set(id, {
+        name: imgFiles.length === 1 ? urls[0].name : `이미지 악보 (${imgFiles.length}장)`,
+        type: 'images',
+        images: urls,
+        pageCount: urls.length,
+        blankPages: new Set()
+      });
+      activeSetlistId = id;
+      thumbRenderedFor = null;
+      currentPage = 1;
+      rebuildSelect();
+      renderAll();
+      showToast(`이미지 악보 ${urls.length}장 로드 완료!`);
+    }
+
+    // =========================================================================
+    // Rendering
+    // =========================================================================
+    function applyVisualFilters() {
+      document.documentElement.style.setProperty('--brightness', (brightness / 100).toFixed(2));
+      document.documentElement.style.setProperty('--invert', inverted ? '0.93' : '0');
+      document.documentElement.style.setProperty('--sepia', sepiaOn ? '0.28' : '0');
+      $('brightVal').textContent = `${brightness}%`;
+      $('brightRange').value = brightness;
+      $('btnInvert').textContent = inverted ? '야간 반전 켜짐 ✓' : '야간 반전 끄기';
+      $('btnInvert').classList.toggle('active', inverted);
+      $('btnSepia').textContent = sepiaOn ? '따뜻한 톤 켜짐 ✓' : '따뜻한 톤 끄기';
+      $('btnSepia').classList.toggle('active', sepiaOn);
+    }
+
+    function updateModeButtons() {
+      const visibleCount = getVisiblePages().length;
+      const modeClass = customGroups[activeSetlistId]
+        ? (visibleCount >= 3 ? 3 : visibleCount === 2 ? 2 : 1)
+        : viewMode;
+      $('btnMode1').classList.toggle('active', !customGroups[activeSetlistId] && viewMode === 1);
+      $('btnMode2').classList.toggle('active', !customGroups[activeSetlistId] && viewMode === 2);
+      $('btnMode3').classList.toggle('active', !customGroups[activeSetlistId] && viewMode === 3);
+      $('btnLayout').classList.toggle('active', !!customGroups[activeSetlistId] || viewMode === 3);
+      pagesWrap.classList.remove('mode-1', 'mode-2', 'mode-3');
+      pagesWrap.classList.add(`mode-${modeClass}`);
+      $('chkSkipBlank').checked = skipBlank;
+      $('chkShowBanner').checked = showBanner;
+      $('chkWheelTurn').checked = wheelTurn;
+      $('btnInk').classList.toggle('active', inkMode);
+      appEl.classList.toggle('ink-mode', inkMode);
+      $('inkToolbar').classList.toggle('open', inkMode);
+    }
+
+    function createInkCanvasForPage(pageNum, width, height) {
+      const inkCanvas = document.createElement('canvas');
+      inkCanvas.className = 'ink-layer';
+      inkCanvas.dataset.page = pageNum;
+      inkCanvas.width = Math.max(400, Math.round(width));
+      inkCanvas.height = Math.max(400, Math.round(height));
+      const ctx = inkCanvas.getContext('2d');
+      const key = `${activeSetlistId}:${pageNum}`;
+      const saved = inkData[key];
+      if (saved) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+          ctx.drawImage(img, 0, 0, inkCanvas.width, inkCanvas.height);
+        };
+        img.src = saved;
+      }
+
+      let drawing = false;
+      let lastPt = null;
+      const getPos = e => {
+        const r = inkCanvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (inkCanvas.width / r.width),
+          y: (e.clientY - r.top) * (inkCanvas.height / r.height)
+        };
+      };
+
+      inkCanvas.addEventListener('pointerdown', e => {
+        if (!inkMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        inkCanvas.setPointerCapture(e.pointerId);
+        // Save undo snapshot
+        inkHistory[key] = inkHistory[key] || [];
+        inkHistory[key].push(inkCanvas.toDataURL('image/png'));
+        if (inkHistory[key].length > 20) inkHistory[key].shift();
+        drawing = true;
+        lastPt = getPos(e);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (inkEraser) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = inkSize * 4;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = inkAlpha;
+          ctx.strokeStyle = inkColor;
+          ctx.lineWidth = inkSize * (inkCanvas.width / 800);
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(lastPt.x + 0.1, lastPt.y + 0.1);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      inkCanvas.addEventListener('pointermove', e => {
+        if (!drawing || !inkMode) return;
+        e.preventDefault();
+        const pt = getPos(e);
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (inkEraser) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = inkSize * 4;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = inkAlpha;
+          ctx.strokeStyle = inkColor;
+          ctx.lineWidth = inkSize * (inkCanvas.width / 800);
+        }
+        ctx.beginPath();
+        ctx.moveTo(lastPt.x, lastPt.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        ctx.restore();
+        lastPt = pt;
+      });
+
+      const endDraw = () => {
+        if (!drawing) return;
+        drawing = false;
+        inkData[key] = inkCanvas.toDataURL('image/png');
+        savePrefs();
+      };
+      inkCanvas.addEventListener('pointerup', endDraw);
+      inkCanvas.addEventListener('pointercancel', endDraw);
+      return inkCanvas;
+    }
+
+    async function renderPdfPageToCanvas(doc, pageNum, targetWidth, targetHeight) {
+      const page = await doc.pdfDoc.getPage(pageNum);
+      const baseVp = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const fitScale = Math.min(targetWidth / baseVp.width, targetHeight / baseVp.height);
+      const finalScale = Math.max(0.4, fitScale * zoomScale * dpr);
+      const vp = page.getViewport({ scale: finalScale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      if (zoomScale !== 1) {
+        canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
+        canvas.style.height = `${Math.floor(vp.height / dpr)}px`;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      return canvas;
+    }
+
+    async function renderSlot(slotEl, tagEl, doc, pageNum) {
+      Array.from(slotEl.children).forEach(ch => {
+        if (ch !== tagEl) ch.remove();
+      });
+      slotEl.classList.remove('zoomed', 'blank-slot');
+      if (!pageNum || pageNum < 1 || pageNum > doc.pageCount) {
+        tagEl.textContent = '';
+        return;
+      }
+
+      const meta = getPageMeta(pageNum);
+      tagEl.textContent = `${pageNum}p · ${meta.title || ''}`;
+      if (meta.blank) slotEl.classList.add('blank-slot');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'page-media-wrap';
+      if (zoomScale > 1.01) wrap.classList.add('zoomed');
+
+      if (doc.type === 'pdf') {
+        const rect = slotEl.getBoundingClientRect();
+        const cols = Math.max(1, getVisiblePages().length);
+        const w = Math.max(240, rect.width || (window.innerWidth / cols - 20));
+        const h = Math.max(300, rect.height || (window.innerHeight - 130));
+        const canvas = await renderPdfPageToCanvas(doc, pageNum, w, h);
+        canvas.classList.add('score-canvas');
+        wrap.appendChild(canvas);
+        wrap.appendChild(createInkCanvasForPage(pageNum, canvas.width, canvas.height));
+      } else if (doc.type === 'images') {
+        const img = document.createElement('img');
+        img.src = doc.images[pageNum - 1].url;
+        img.alt = meta.title;
+        if (zoomScale !== 1) img.style.width = `${Math.round(zoomScale * 100)}%`;
+        wrap.appendChild(img);
+        wrap.appendChild(createInkCanvasForPage(pageNum, 1000, 1400));
+      } else if (doc.type === 'html') {
+        wrap.innerHTML = doc.htmlPages[pageNum - 1] || '';
+        wrap.style.width = '100%';
+        wrap.style.maxWidth = '820px';
+        wrap.appendChild(createInkCanvasForPage(pageNum, 900, 1200));
+      }
+
+      slotEl.appendChild(wrap);
+    }
+
+    function getVisiblePages() {
+      const total = getPageCount();
+      if (total === 0) return [];
+      const cg = customGroups[activeSetlistId];
+      if (cg && cg.length) {
+        activeGroupIndex = Math.max(0, Math.min(cg.length - 1, activeGroupIndex));
+        return cg[activeGroupIndex].filter(p => p >= 1 && p <= total);
+      }
+      const p1 = Math.max(1, Math.min(total, currentPage));
+      if (viewMode === 1) return [p1];
+      const out = [p1];
+      let next = p1 + 1;
+      while (out.length < viewMode && next <= total) {
+        if (skipBlank && isPageBlank(next)) { next++; continue; }
+        out.push(next);
+        next++;
+      }
+      return out;
+    }
+
+    async function renderAll() {
+      applyVisualFilters();
+      updateModeButtons();
+      const doc = loadedDocs.get(activeSetlistId);
+
+      if (!doc) {
+        pagesWrap.style.display = 'none';
+        dashboard.style.display = 'flex';
+        $('tapPrev').style.display = 'none';
+        $('tapNext').style.display = 'none';
+        renderDashboard();
+        renderHeaderMeta();
+        renderPills();
+        return;
+      }
+
+      dashboard.style.display = 'none';
+      pagesWrap.style.display = 'flex';
+
+      if (doc.type === 'fallback') {
+        $('tapPrev').style.display = 'none';
+        $('tapNext').style.display = 'none';
+        pagesWrap.classList.remove('mode-2', 'mode-3');
+        pagesWrap.classList.add('mode-1');
+        slot0.innerHTML = `<iframe class="pdf-fallback-frame" src="${doc.blobUrl}"></iframe>`;
+        renderHeaderMeta();
+        renderPills();
+        return;
+      }
+
+      $('tapPrev').style.display = 'flex';
+      $('tapNext').style.display = 'flex';
+
+      const visible = getVisiblePages();
+      await renderSlot(slot0, slotTag0, doc, visible[0] || null);
+      if (visible.length >= 2 || (!customGroups[activeSetlistId] && viewMode >= 2)) {
+        await renderSlot(slot1, slotTag1, doc, visible[1] || null);
+      }
+      if (visible.length >= 3 || (!customGroups[activeSetlistId] && viewMode >= 3)) {
+        await renderSlot(slot2, slotTag2, doc, visible[2] || null);
+      }
+      updateModeButtons();
+      renderHeaderMeta();
+      renderPills();
+    }
+
+    function renderHeaderMeta() {
+      const total = getPageCount();
+      const meta = total ? getPageMeta(currentPage) : null;
+      if (!meta) {
+        curTitle.textContent = '콘티를 선택하거나 PDF를 열어주세요';
+        curKey.style.display = curCapo.style.display = curBpm.style.display = 'none';
+        formBanner.classList.add('hidden');
+        pageCounter.textContent = '0 / 0';
+        return;
+      }
+      curTitle.textContent = meta.title || `페이지 ${currentPage}`;
+      curKey.textContent = meta.key ? `Key ${meta.key}` : '';
+      curKey.style.display = meta.key ? '' : 'none';
+      curCapo.textContent = meta.capo ? `Capo ${meta.capo}` : '';
+      curCapo.style.display = meta.capo ? '' : 'none';
+      curBpm.textContent = meta.bpm ? `${meta.bpm} BPM` : '';
+      curBpm.style.display = meta.bpm ? '' : 'none';
+
+      if (showBanner && meta.form && loadedDocs.has(activeSetlistId)) {
+        formBannerText.textContent = meta.memo ? `${meta.form}   ·   ${meta.memo}` : meta.form;
+        formBanner.classList.remove('hidden');
+      } else {
+        formBanner.classList.add('hidden');
+      }
+
+      const visible = getVisiblePages();
+      const label = visible.length > 1 ? `${visible[0]}-${visible[visible.length - 1]}` : `${visible[0] || 0}`;
+      pageCounter.textContent = customGroups[activeSetlistId]
+        ? `${visible.join(',')} (${activeGroupIndex + 1}/${customGroups[activeSetlistId].length})`
+        : `${label} / ${total}`;
+    }
+
+    function renderPills() {
+      const total = getPageCount();
+      pagePills.innerHTML = '';
+      const visible = new Set(getVisiblePages());
+      for (let p = 1; p <= total; p++) {
+        const meta = getPageMeta(p);
+        const btn = document.createElement('button');
+        btn.className = 'pill';
+        if (visible.has(p)) btn.classList.add('current');
+        if (meta.blank) btn.classList.add('blank');
+        const shortName = (meta.title || `${p}p`).replace(/\s*\(\d+\/\d+\)/, '').slice(0, 10);
+        btn.textContent = meta.blank ? `${p} (빈쪽)` : `${p}. ${shortName}`;
+        btn.title = `${p}p: ${meta.title || ''}${meta.key ? ` [${meta.key}]` : ''}`;
+        btn.addEventListener('click', () => goToPage(p));
+        pagePills.appendChild(btn);
+      }
+      const curPill = pagePills.querySelector('.pill.current');
+      if (curPill) curPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function renderDashboard() {
+      const preset = getPreset(activeSetlistId);
+      if (!preset) { dashboard.innerHTML = ''; return; }
+
+      const cardsHtml = preset.pages.filter(p => !p.blank).map(p => {
+        const meta = getPageMeta(p.page);
+        return `
+          <div class="song-card">
+            <div class="song-card-top">
+              <div class="song-card-title">${escapeHtml(meta.title)}</div>
+              <span class="song-card-page">${p.page}p</span>
+            </div>
+            <div class="song-card-meta">
+              ${meta.key ? `<span class="badge key">Key ${escapeHtml(meta.key)}</span>` : ''}
+              ${meta.capo ? `<span class="badge capo">Capo ${escapeHtml(meta.capo)}</span>` : ''}
+              ${meta.bpm ? `<span class="badge">${escapeHtml(meta.bpm)} BPM</span>` : ''}
+            </div>
+            ${meta.form ? `<div class="song-card-form">${escapeHtml(meta.form)}</div>` : ''}
+            ${meta.memo ? `<div class="song-card-note">📝 ${escapeHtml(meta.memo)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const blankCount = preset.pages.filter(p => p.blank).length;
+      dashboard.innerHTML = `
+        <div class="drop-hero" id="dropHero">
+          <div>
+            <h1>${escapeHtml(preset.name)}</h1>
+            <p>
+              여기에 PDF 악보를 <strong>드래그 앤 드롭</strong>하거나 오른쪽 버튼을 눌러 연결하세요.<br/>
+              연결 즉시 <strong>2쪽 펼침 보기 · 방향키/페달 즉시 넘김 · 빈 페이지(${blankCount}쪽) 자동 건너뛰기</strong>가 작동합니다.
+            </p>
+          </div>
+          <div class="group">
+            <button class="primary" onclick="fileInput.click()" style="padding:10px 16px;font-size:14px;">📂 이 콘티 PDF 열기</button>
+            <button onclick="openDrawer('capoDrawer')" style="padding:10px 14px;font-size:13.5px;">🎸 카포 계산기</button>
+          </div>
+        </div>
+        <div class="setlist-grid">${cardsHtml}</div>
+      `;
+
+      const hero = $('dropHero');
+      if (hero) {
+        hero.addEventListener('dragover', e => { e.preventDefault(); hero.classList.add('dragover'); });
+        hero.addEventListener('dragleave', () => hero.classList.remove('dragover'));
+        hero.addEventListener('drop', e => {
+          e.preventDefault();
+          hero.classList.remove('dragover');
+          handleFiles(e.dataTransfer.files);
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[s]);
+    }
+
+    // =========================================================================
+    // Navigation
+    // =========================================================================
+    function firstNonBlankPage(from) {
+      const total = getPageCount();
+      let p = Math.max(1, from);
+      if (skipBlank) {
+        while (p < total && isPageBlank(p)) p++;
+      }
+      return p;
+    }
+
+    function goToPage(p) {
+      const total = getPageCount();
+      if (!total) return;
+      currentPage = Math.max(1, Math.min(total, p));
+      const cg = customGroups[activeSetlistId];
+      if (cg && cg.length) {
+        const gi = cg.findIndex(g => g.includes(currentPage));
+        if (gi >= 0) activeGroupIndex = gi;
+      }
+      if (loadedDocs.has(activeSetlistId)) {
+        renderAll();
+      } else {
+        renderHeaderMeta();
+        renderPills();
+      }
+    }
+
+    function nextPage() {
+      const total = getPageCount();
+      if (!total) return;
+      const cg = customGroups[activeSetlistId];
+      if (cg && cg.length) {
+        if (activeGroupIndex + 1 >= cg.length) { showToast('마지막 묶음입니다'); return; }
+        activeGroupIndex++;
+        currentPage = cg[activeGroupIndex][0] || currentPage;
+        renderAll();
+        return;
+      }
+      const visible = getVisiblePages();
+      const lastShown = visible[visible.length - 1] || currentPage;
+      let next = lastShown + 1;
+      if (skipBlank) {
+        while (next <= total && isPageBlank(next)) next++;
+      }
+      if (next > total) {
+        showToast('마지막 페이지입니다');
+        return;
+      }
+      currentPage = next;
+      renderAll();
+    }
+
+    function prevPage() {
+      const total = getPageCount();
+      if (!total) return;
+      const cg = customGroups[activeSetlistId];
+      if (cg && cg.length) {
+        if (activeGroupIndex <= 0) { showToast('첫 묶음입니다'); return; }
+        activeGroupIndex--;
+        currentPage = cg[activeGroupIndex][0] || currentPage;
+        renderAll();
+        return;
+      }
+      let target = currentPage - 1;
+      if (skipBlank) {
+        while (target >= 1 && isPageBlank(target)) target--;
+      }
+      if (target < 1) {
+        showToast('첫 페이지입니다');
+        return;
+      }
+      if (viewMode >= 2) {
+        let count = 1;
+        let pairStart = target;
+        while (count < viewMode && pairStart > 1) {
+          let cand = pairStart - 1;
+          if (skipBlank) { while (cand >= 1 && isPageBlank(cand)) cand--; }
+          if (cand < 1) break;
+          pairStart = cand;
+          count++;
+        }
+        currentPage = pairStart;
+      } else {
+        currentPage = target;
+      }
+      renderAll();
+    }
+
+    function baseSongName(title) {
+      return String(title || '').replace(/\s*\(\d+\/\d+\)/g, '').trim();
+    }
+
+    function nextSong() {
+      const total = getPageCount();
+      const curName = baseSongName(getPageMeta(currentPage).title);
+      for (let p = currentPage + 1; p <= total; p++) {
+        const m = getPageMeta(p);
+        if (m.blank && skipBlank) continue;
+        if (baseSongName(m.title) !== curName) {
+          goToPage(p);
+          showToast(`다음 곡: ${m.title}`);
+          return;
+        }
+      }
+      showToast('다음 곡이 없습니다');
+    }
+
+    function prevSong() {
+      const curName = baseSongName(getPageMeta(currentPage).title);
+      let startOfPrev = -1;
+      let prevName = null;
+      for (let p = currentPage - 1; p >= 1; p--) {
+        const m = getPageMeta(p);
+        if (m.blank && skipBlank) continue;
+        const name = baseSongName(m.title);
+        if (prevName === null && name !== curName) {
+          prevName = name;
+          startOfPrev = p;
+        } else if (prevName !== null) {
+          if (name === prevName) startOfPrev = p;
+          else break;
+        }
+      }
+      if (startOfPrev >= 1) {
+        goToPage(startOfPrev);
+        showToast(`이전 곡: ${getPageMeta(startOfPrev).title}`);
+      } else {
+        goToPage(firstNonBlankPage(1));
+      }
+    }
+
+    // =========================================================================
+    // Overview Grid
+    // =========================================================================
+    async function openOverview() {
+      const doc = loadedDocs.get(activeSetlistId);
+      if (!doc || doc.type === 'fallback') {
+        showToast('먼저 PDF 또는 이미지 악보를 열어주세요');
+        return;
+      }
+      overviewOverlay.classList.add('open');
+      if (thumbRenderedFor === activeSetlistId) {
+        updateOverviewHighlight();
+        return;
+      }
+      overviewGrid.innerHTML = '';
+      const visible = new Set(getVisiblePages());
+      for (let p = 1; p <= doc.pageCount; p++) {
+        const meta = getPageMeta(p);
+        const card = document.createElement('div');
+        card.className = 'thumb-card';
+        card.dataset.page = p;
+        if (visible.has(p)) card.classList.add('current');
+        if (meta.blank) card.classList.add('blank');
+
+        const box = document.createElement('div');
+        box.className = 'thumb-img-box';
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'thumb-meta';
+        metaDiv.innerHTML = `
+          <div class="t-top"><span>${p}쪽</span><span style="color:var(--accent-hover);">${escapeHtml(meta.key || '')}</span></div>
+          <div class="t-sub">${escapeHtml(meta.title || '')}</div>
+        `;
+        card.appendChild(box);
+        card.appendChild(metaDiv);
+        card.addEventListener('click', () => {
+          goToPage(p);
+          overviewOverlay.classList.remove('open');
+        });
+        overviewGrid.appendChild(card);
+
+        if (doc.type === 'pdf') {
+          try {
+            const c = await renderPdfPageToCanvas(doc, p, 220, 300);
+            box.appendChild(c);
+          } catch {}
+        } else if (doc.type === 'images') {
+          const img = document.createElement('img');
+          img.src = doc.images[p - 1].url;
+          box.appendChild(img);
+        }
+      }
+      thumbRenderedFor = activeSetlistId;
+    }
+
+    function updateOverviewHighlight() {
+      const visible = new Set(getVisiblePages());
+      overviewGrid.querySelectorAll('.thumb-card').forEach(c => {
+        c.classList.toggle('current', visible.has(Number(c.dataset.page)));
+      });
+    }
+
+    // =========================================================================
+    // Drawers
+    // =========================================================================
+    function openDrawer(id) {
+      document.querySelectorAll('.drawer').forEach(d => {
+        if (d.id === id) d.classList.toggle('open');
+        else d.classList.remove('open');
+      });
+      if (id === 'noteDrawer' && $('noteDrawer').classList.contains('open')) {
+        fillNoteForm();
+      }
+      if (id === 'capoDrawer' && $('capoDrawer').classList.contains('open')) {
+        syncCapoFromCurrentSong();
+      }
+      if (id === 'layoutDrawer' && $('layoutDrawer').classList.contains('open')) {
+        fillLayoutDrawer();
+      }
+    }
+
+    function parseGroupString(str, total) {
+      const groups = [];
+      str.split(',').forEach(part => {
+        const t = part.trim();
+        if (!t) return;
+        const nums = [];
+        t.split(/[-~\s]+/).forEach(tok => {
+          const n = Number(tok);
+          if (Number.isInteger(n) && n >= 1 && n <= total && !nums.includes(n)) nums.push(n);
+        });
+        if (nums.length) groups.push(nums.slice(0, 3));
+      });
+      return groups;
+    }
+
+    function fillLayoutDrawer() {
+      const cg = customGroups[activeSetlistId];
+      $('customGroupInput').value = cg ? cg.map(g => g.join('-')).join(', ') : '';
+      const box = $('groupPresets');
+      box.innerHTML = '';
+      const sug = PRESET_GROUP_SUGGESTIONS[activeSetlistId] || [];
+      sug.forEach(s => {
+        const b = document.createElement('button');
+        b.style.padding = '3px 8px';
+        b.style.fontSize = '11px';
+        b.textContent = s.label;
+        b.addEventListener('click', () => {
+          $('customGroupInput').value = s.val;
+          applyCustomGroupInput();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function applyCustomGroupInput() {
+      const total = getPageCount();
+      const parsed = parseGroupString($('customGroupInput').value, total);
+      if (!parsed.length) {
+        showToast('예: 1-2, 3-4, 5 형식으로 입력하세요');
+        return;
+      }
+      customGroups[activeSetlistId] = parsed;
+      activeGroupIndex = 0;
+      currentPage = parsed[0][0];
+      savePrefs();
+      renderAll();
+      showToast('화면 묶기 구성을 적용했습니다');
+    }
+
+    function toggleInkMode(force) {
+      inkMode = typeof force === 'boolean' ? force : !inkMode;
+      updateModeButtons();
+      showToast(inkMode ? '필기 모드 켜짐 (P로 종료)' : '필기 모드 꺼짐');
+    }
+
+    function fillNoteForm() {
+      const m = getPageMeta(currentPage);
+      $('noteTitle').value = m.title || '';
+      $('noteKey').value = m.key || '';
+      $('noteBpm').value = m.bpm || '';
+      $('noteCapo').value = m.capo || '';
+      $('noteForm').value = m.form || '';
+      $('noteMemo').value = m.memo || '';
+      $('noteBlank').checked = !!m.blank;
+    }
+
+    // =========================================================================
+    // Acoustic Capo Calculator
+    // =========================================================================
+    const NOTES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const EASY_SHAPES = new Set([0, 2, 4, 7, 9]); // C, D, E, G, A
+    const NOTE_INDEX = {
+      C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6,
+      G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11
+    };
+    const DIATONIC = [
+      { deg: 'I', offset: 0, q: '' },
+      { deg: 'ii', offset: 2, q: 'm' },
+      { deg: 'iii', offset: 4, q: 'm' },
+      { deg: 'IV', offset: 5, q: '' },
+      { deg: 'V', offset: 7, q: '' },
+      { deg: 'vi', offset: 9, q: 'm' }
+    ];
+    let capoOrigKey = 10; // Bb default (great demo for acoustic!)
+    let capoFret = 3;
+
+    function initCapoUI() {
+      const grid = $('origKeyGrid');
+      grid.innerHTML = '';
+      NOTES.forEach((n, idx) => {
+        const b = document.createElement('button');
+        b.className = 'key-btn';
+        b.textContent = n;
+        b.addEventListener('click', () => {
+          capoOrigKey = idx;
+          renderCapo();
+        });
+        grid.appendChild(b);
+      });
+      $('capoRange').addEventListener('input', e => {
+        capoFret = Number(e.target.value);
+        renderCapo();
+      });
+      renderCapo();
+    }
+
+    function syncCapoFromCurrentSong() {
+      const k = (getPageMeta(currentPage).key || '').split(/[→/\s]/)[0].replace('♭', 'b').replace('♯', '#');
+      if (k in NOTE_INDEX) {
+        capoOrigKey = NOTE_INDEX[k];
+        // Pick lowest easy capo
+        for (let f = 0; f <= 7; f++) {
+          const shape = (capoOrigKey - f + 12) % 12;
+          if (EASY_SHAPES.has(shape)) { capoFret = f; break; }
+        }
+        renderCapo();
+      }
+    }
+
+    function renderCapo() {
+      $('origKeyGrid').querySelectorAll('.key-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === capoOrigKey);
+      });
+      $('capoRange').value = capoFret;
+      $('capoFretVal').textContent = capoFret === 0 ? '0 (오픈)' : `${capoFret} 프렛`;
+
+      const shapeIdx = (capoOrigKey - capoFret + 12) % 12;
+      $('capoSummary').textContent =
+        capoFret === 0
+          ? `${NOTES[capoOrigKey]} Key · 오픈 연주`
+          : `${NOTES[capoOrigKey]} Key → Capo ${capoFret} · ${NOTES[shapeIdx]}폼`;
+
+      // Recommended easy shapes
+      const rec = $('recCapoChips');
+      rec.innerHTML = '';
+      for (let f = 0; f <= 7; f++) {
+        const s = (capoOrigKey - f + 12) % 12;
+        if (!EASY_SHAPES.has(s)) continue;
+        const chip = document.createElement('button');
+        chip.className = f === capoFret ? 'active' : '';
+        chip.style.padding = '3px 7px';
+        chip.style.fontSize = '11px';
+        chip.textContent = f === 0 ? `오픈 (${NOTES[s]}폼)` : `C${f} (${NOTES[s]}폼)`;
+        chip.addEventListener('click', () => { capoFret = f; renderCapo(); });
+        rec.appendChild(chip);
+      }
+
+      // Diatonic mapping
+      const table = $('chordTable');
+      table.innerHTML = '';
+      DIATONIC.forEach(d => {
+        const origCh = NOTES[(capoOrigKey + d.offset) % 12] + d.q;
+        const playCh = NOTES[(shapeIdx + d.offset) % 12] + d.q;
+        const cell = document.createElement('div');
+        cell.className = 'chord-cell';
+        cell.innerHTML = `
+          <div class="deg">${d.deg}</div>
+          <div class="ch">${playCh}</div>
+          <div class="orig">원곡 ${origCh}</div>
+        `;
+        table.appendChild(cell);
+      });
+    }
+
+    // =========================================================================
+    // Event Wiring
+    // =========================================================================
+    $('btnOpen').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    setlistSelect.addEventListener('change', async e => {
+      activeSetlistId = e.target.value;
+      thumbRenderedFor = null;
+      await ensureEmbeddedLoaded(activeSetlistId);
+      currentPage = firstNonBlankPage(1);
+      rebuildSelect();
+      renderAll();
+    });
+
+    $('btnRenameSetlist').addEventListener('click', () => {
+      const entry = getAllSetlistEntries().find(e => e.id === activeSetlistId);
+      const next = prompt('표시할 파일 이름을 입력하세요:', entry ? entry.name : '');
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (!trimmed) {
+        delete customNames[activeSetlistId];
+      } else {
+        customNames[activeSetlistId] = trimmed;
+      }
+      savePrefs();
+      rebuildSelect();
+      showToast('파일 이름을 변경했습니다');
+    });
+
+    $('btnMode1').addEventListener('click', () => { delete customGroups[activeSetlistId]; viewMode = 1; savePrefs(); renderAll(); });
+    $('btnMode2').addEventListener('click', () => { delete customGroups[activeSetlistId]; viewMode = 2; savePrefs(); renderAll(); });
+    $('btnMode3').addEventListener('click', () => { delete customGroups[activeSetlistId]; viewMode = 3; savePrefs(); renderAll(); });
+    $('btnLayout').addEventListener('click', () => openDrawer('layoutDrawer'));
+    $('btnApplyGroups').addEventListener('click', applyCustomGroupInput);
+    $('btnClearGroups').addEventListener('click', () => {
+      delete customGroups[activeSetlistId];
+      $('customGroupInput').value = '';
+      savePrefs();
+      renderAll();
+      showToast('자동 묶기로 복원했습니다');
+    });
+    $('btnInk').addEventListener('click', () => toggleInkMode());
+    $('btnInkDone').addEventListener('click', () => toggleInkMode(false));
+
+    // Ink Toolbar controls
+    document.querySelectorAll('.color-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inkEraser = false;
+        inkColor = btn.dataset.color;
+        inkAlpha = btn.dataset.alpha ? Number(btn.dataset.alpha) : 1;
+        document.querySelectorAll('.color-dot').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        $('btnInkEraser').classList.remove('active');
+      });
+    });
+    $('btnInkEraser').addEventListener('click', () => {
+      inkEraser = !inkEraser;
+      $('btnInkEraser').classList.toggle('active', inkEraser);
+    });
+    document.querySelectorAll('.ink-size').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inkSize = Number(btn.dataset.size);
+        document.querySelectorAll('.ink-size').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+    $('btnInkUndo').addEventListener('click', () => {
+      const canvases = pagesWrap.querySelectorAll('canvas.ink-layer');
+      canvases.forEach(c => {
+        const key = `${activeSetlistId}:${c.dataset.page}`;
+        const hist = inkHistory[key];
+        if (hist && hist.length) {
+          const prev = hist.pop();
+          const ctx = c.getContext('2d');
+          const img = new Image();
+          img.onload = () => {
+            ctx.clearRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            inkData[key] = prev;
+            savePrefs();
+          };
+          img.src = prev;
+        }
+      });
+    });
+    $('btnInkClear').addEventListener('click', () => {
+      const canvases = pagesWrap.querySelectorAll('canvas.ink-layer');
+      canvases.forEach(c => {
+        const key = `${activeSetlistId}:${c.dataset.page}`;
+        const ctx = c.getContext('2d');
+        inkHistory[key] = inkHistory[key] || [];
+        inkHistory[key].push(c.toDataURL('image/png'));
+        ctx.clearRect(0, 0, c.width, c.height);
+        delete inkData[key];
+      });
+      savePrefs();
+      showToast('현재 화면 필기를 지웠습니다');
+    });
+    $('btnOverview').addEventListener('click', openOverview);
+    $('btnCloseOverview').addEventListener('click', () => overviewOverlay.classList.remove('open'));
+    $('btnCapo').addEventListener('click', () => openDrawer('capoDrawer'));
+    $('btnLight').addEventListener('click', () => openDrawer('lightDrawer'));
+    $('btnSettings').addEventListener('click', () => openDrawer('settingsDrawer'));
+    $('nowPlaying').addEventListener('click', () => openDrawer('noteDrawer'));
+    $('btnEditBanner').addEventListener('click', () => openDrawer('noteDrawer'));
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => $(btn.dataset.close).classList.remove('open'));
+    });
+
+    $('btnPrev').addEventListener('click', prevPage);
+    $('btnNext').addEventListener('click', nextPage);
+    $('tapPrev').addEventListener('click', prevPage);
+    $('tapNext').addEventListener('click', nextPage);
+    $('btnPrevSong').addEventListener('click', prevSong);
+    $('btnNextSong').addEventListener('click', nextSong);
+
+    $('btnFull').addEventListener('click', toggleFullscreen);
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    // Lighting & Zoom
+    $('brightRange').addEventListener('input', e => {
+      brightness = Number(e.target.value);
+      applyVisualFilters();
+      savePrefs();
+    });
+    $('btnInvert').addEventListener('click', () => { inverted = !inverted; applyVisualFilters(); savePrefs(); });
+    $('btnSepia').addEventListener('click', () => { sepiaOn = !sepiaOn; applyVisualFilters(); savePrefs(); });
+    $('btnZoomIn').addEventListener('click', () => { zoomScale = Math.min(2.2, +(zoomScale + 0.2).toFixed(2)); renderAll(); });
+    $('btnZoomOut').addEventListener('click', () => { zoomScale = Math.max(0.7, +(zoomScale - 0.2).toFixed(2)); renderAll(); });
+    $('btnZoomFit').addEventListener('click', () => { zoomScale = 1; renderAll(); });
+
+    // Note Save/Reset
+    $('btnSaveNote').addEventListener('click', () => {
+      customMeta[`${activeSetlistId}:${currentPage}`] = {
+        title: $('noteTitle').value.trim(),
+        key: $('noteKey').value.trim(),
+        bpm: $('noteBpm').value.trim(),
+        capo: $('noteCapo').value.trim(),
+        form: $('noteForm').value.trim(),
+        memo: $('noteMemo').value.trim(),
+        blank: $('noteBlank').checked
+      };
+      savePrefs();
+      $('noteDrawer').classList.remove('open');
+      renderAll();
+      showToast('곡 메모를 저장했습니다');
+    });
+    $('btnResetNote').addEventListener('click', () => {
+      delete customMeta[`${activeSetlistId}:${currentPage}`];
+      savePrefs();
+      fillNoteForm();
+      renderAll();
+      showToast('기본값으로 복원했습니다');
+    });
+
+    // Settings checkboxes
+    $('chkSkipBlank').addEventListener('change', e => { skipBlank = e.target.checked; savePrefs(); renderAll(); });
+    $('chkShowBanner').addEventListener('change', e => { showBanner = e.target.checked; savePrefs(); renderHeaderMeta(); });
+    $('chkWheelTurn').addEventListener('change', e => { wheelTurn = e.target.checked; savePrefs(); });
+
+    // Mouse wheel turning (when not zoomed)
+    $('stage').addEventListener('wheel', e => {
+      if (!wheelTurn || zoomScale > 1.01 || !loadedDocs.has(activeSetlistId)) return;
+      if (Math.abs(e.deltaY) < 20) return;
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true;
+      if (e.deltaY > 0) nextPage();
+      else prevPage();
+      setTimeout(() => { wheelLock = false; }, 190);
+    }, { passive: false });
+
+    // Keyboard & Bluetooth Foot Pedal shortcuts
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+      if (e.key === 'Escape') {
+        overviewOverlay.classList.remove('open');
+        document.querySelectorAll('.drawer.open').forEach(d => d.classList.remove('open'));
+        return;
+      }
+
+      if (e.shiftKey && (e.key === 'ArrowRight' || e.key === 'PageDown')) { e.preventDefault(); nextSong(); return; }
+      if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); prevSong(); return; }
+
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'PageDown':
+        case ' ':
+        case 'Enter':
+        case 'j':
+        case 'J':
+          e.preventDefault();
+          nextPage();
+          break;
+        case 'ArrowLeft':
+        case 'PageUp':
+        case 'Backspace':
+        case 'k':
+        case 'K':
+          e.preventDefault();
+          prevPage();
+          break;
+        case 'd':
+        case 'D':
+          delete customGroups[activeSetlistId];
+          viewMode = viewMode === 1 ? 2 : viewMode === 2 ? 3 : 1;
+          savePrefs();
+          renderAll();
+          showToast(`${viewMode}쪽 보기`);
+          break;
+        case 'l':
+        case 'L':
+          openDrawer('layoutDrawer');
+          break;
+        case 'p':
+        case 'P':
+          toggleInkMode();
+          break;
+        case 'o':
+        case 'O':
+          if (overviewOverlay.classList.contains('open')) overviewOverlay.classList.remove('open');
+          else openOverview();
+          break;
+        case 'c':
+        case 'C':
+          openDrawer('capoDrawer');
+          break;
+        case 'm':
+        case 'M':
+          openDrawer('lightDrawer');
+          break;
+        case 's':
+        case 'S':
+          showBanner = !showBanner;
+          savePrefs();
+          renderHeaderMeta();
+          showToast(showBanner ? '송폼 배너 표시' : '송폼 배너 숨김');
+          break;
+        case 'h':
+        case 'H':
+          appEl.classList.toggle('chrome-hidden');
+          showToast(appEl.classList.contains('chrome-hidden') ? '메뉴 숨김 (H로 복구)' : '메뉴 표시');
+          break;
+        case 'f':
+        case 'F':
+          toggleFullscreen();
+          break;
+        default:
+          if (/^[1-9]$/.test(e.key)) {
+            const p = Number(e.key);
+            if (p <= getPageCount()) goToPage(p);
+          }
+      }
+    });
+
+    // Touch swipe left/right on phone (disabled during ink mode or zoom)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    $('stage').addEventListener('touchstart', e => {
+      if (inkMode || zoomScale > 1.01 || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    $('stage').addEventListener('touchend', e => {
+      if (inkMode || zoomScale > 1.01 || !touchStartX) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = 0;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) nextPage();
+        else prevPage();
+      }
+    }, { passive: true });
+
+    // Optional live Phone <-> Laptop sync (works when opened via serve.js)
+    let syncOn = false;
+    let syncSource = null;
+    const syncClientId = Math.random().toString(36).slice(2, 8);
+    let suppressSyncPush = false;
+
+    function pushSyncState() {
+      if (!syncOn || suppressSyncPush || location.protocol === 'file:') return;
+      fetch('/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: syncClientId,
+          setlistId: activeSetlistId,
+          page: currentPage,
+          groupIndex: activeGroupIndex
+        })
+      }).catch(() => {});
+    }
+
+    function toggleSync() {
+      if (location.protocol === 'file:') {
+        showToast('로컬 서버(serve.js)로 열어야 폰↔노트북 연동이 됩니다');
+        return;
+      }
+      syncOn = !syncOn;
+      $('btnSync').classList.toggle('active', syncOn);
+      if (syncOn) {
+        syncSource = new EventSource('/events');
+        syncSource.onmessage = async e => {
+          try {
+            const st = JSON.parse(e.data);
+            if (!st || st.from === syncClientId) return;
+            suppressSyncPush = true;
+            if (st.setlistId && st.setlistId !== activeSetlistId) {
+              activeSetlistId = st.setlistId;
+              thumbRenderedFor = null;
+              await ensureEmbeddedLoaded(activeSetlistId);
+              rebuildSelect();
+            }
+            if (typeof st.groupIndex === 'number') activeGroupIndex = st.groupIndex;
+            if (typeof st.page === 'number') currentPage = st.page;
+            await renderAll();
+            suppressSyncPush = false;
+          } catch { suppressSyncPush = false; }
+        };
+        pushSyncState();
+        showToast('실시간 연동 켜짐 (폰에서 넘기면 노트북도 넘어감)');
+      } else {
+        if (syncSource) { syncSource.close(); syncSource = null; }
+        showToast('실시간 연동 꺼짐');
+      }
+    }
+    $('btnSync').addEventListener('click', toggleSync);
+
+    const _origRenderAll = renderAll;
+    renderAll = async function () {
+      await _origRenderAll();
+      pushSyncState();
+    };
+
+    // Global Drag & Drop
+    let dragCounter = 0;
+    window.addEventListener('dragenter', e => {
+      e.preventDefault();
+      dragCounter++;
+      dropVeil.classList.add('active');
+    });
+    window.addEventListener('dragleave', e => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) { dragCounter = 0; dropVeil.classList.remove('active'); }
+    });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropVeil.classList.remove('active');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    // Re-render nicely on resize
+    let resizeT;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(() => {
+        if (loadedDocs.has(activeSetlistId)) renderAll();
+      }, 150);
+    });
+
+    // Boot — 업로드하신 콘티 1 PDF를 바로 열기
+    (async () => {
+      rebuildSelect();
+      initCapoUI();
+      await ensureEmbeddedLoaded(activeSetlistId);
+      currentPage = firstNonBlankPage(1);
+      rebuildSelect();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
