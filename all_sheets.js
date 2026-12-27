@@ -1144,6 +1144,67 @@ window.ENGRAVED_SONGS = [
   }
 ];
 
+window.renderEngravedSongFull = function (song, overrideForm, overrideNote) {
+  const formText = overrideForm !== undefined ? overrideForm : song.form;
+  const noteText = overrideNote !== undefined ? overrideNote : song.note;
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
+  const renderChords = raw => {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const parts = s.split(/\s{2,}/).filter(Boolean);
+    const cls = parts.length === 1 ? 'ch-list single' : parts.length === 2 ? 'ch-list two' : 'ch-list';
+    return `<span class="${cls}">${parts.map(p => `<span class="ch-tok">${esc(p)}</span>`).join('')}</span>`;
+  };
+  const renderSys = sys => {
+    const cls = ['eng-bars'];
+    if (sys.repL) cls.push('rep-l');
+    if (sys.repR) cls.push('rep-r');
+    if (sys.finalR) cls.push('fin-r');
+    const colsStyle = `grid-template-columns: repeat(${sys.cols || 4}, 1fr);`;
+    const barsHtml = sys.bars.map(b => `
+      <div class="eng-bar">
+        <div class="eng-ch">
+          ${renderChords(b.ch)}
+          ${b.cue ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>` : ''}
+        </div>
+        ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
+        <div class="eng-lyr">${b.lyr ? esc(b.lyr) : '&nbsp;'}</div>
+      </div>
+    `).join('');
+    const wrapCls = sys.ending ? 'eng-sys eng-end' : 'eng-sys';
+    const wrapAttr = sys.ending ? ` data-end="${esc(sys.ending)}"` : '';
+    return `
+      <div class="${wrapCls}"${wrapAttr}>
+        <div class="eng-lbl">
+          ${sys.label ? `<span class="eng-mark">${esc(sys.label)}</span>` : ''}
+          ${sys.num ? `<span class="eng-num">${esc(sys.num)}</span>` : ''}
+        </div>
+        <div class="${cls.join(' ')}" style="${colsStyle}">${barsHtml}</div>
+      </div>
+    `;
+  };
+
+  if (song.pages.length >= 2) {
+    const leftHtml = song.pages[0].systems.map(renderSys).join('');
+    const rightHtml = song.pages.slice(1).flatMap(p => p.systems).map(renderSys).join('');
+    return `
+      <div class="chord-page spread-2col">
+        <div class="eng-head">
+          <h3>${esc(song.title)}</h3>
+          <span class="eng-badge">Key ${esc(song.key)} · ${esc(song.meter || '4/4')}${song.bpm ? ` · ♩=${esc(song.bpm)}` : ''}</span>
+        </div>
+        ${formText ? `<div class="eng-flow"><strong>송폼:</strong> ${esc(formText)}</div>` : ''}
+        <div class="spread-grid">
+          <div class="spread-col">${leftHtml}</div>
+          <div class="spread-col">${rightHtml}</div>
+        </div>
+        <div class="eng-foot"><span>${esc(noteText || '')}</span><span>한 화면 전체</span></div>
+      </div>
+    `;
+  }
+  return window.renderEngravedSongPage(song, 0, overrideForm, overrideNote);
+};
+
 window.renderEngravedSongPage = function (song, pageIndex, overrideForm, overrideNote) {
   const pg = song.pages[pageIndex];
   if (!pg) return '';
