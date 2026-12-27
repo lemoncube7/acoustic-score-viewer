@@ -786,6 +786,80 @@
       flex-wrap: wrap;
       gap: 4px;
     }
+    .chord-page.compact-fit {
+      overflow: hidden;
+      padding: 8px 12px;
+      justify-content: space-between;
+    }
+    .chord-page.compact-fit .eng-head {
+      padding-bottom: 3px;
+      margin-bottom: 4px;
+    }
+    .chord-page.compact-fit .eng-head h3 {
+      font-size: clamp(14px, 1.4vw, 19px);
+    }
+    .chord-page.compact-fit .eng-badge {
+      padding: 1px 6px;
+      font-size: 10px;
+    }
+    .chord-page.compact-fit .eng-flow {
+      margin: 0 0 4px;
+      padding: 2px 6px;
+      font-size: 9.5px;
+    }
+    .chord-page.compact-fit .eng-sys {
+      flex: 1 1 0;
+      min-height: 0;
+      margin-bottom: 3px;
+      grid-template-columns: 44px 1fr;
+      gap: 4px;
+    }
+    .chord-page.compact-fit .eng-end {
+      margin-top: 8px;
+    }
+    .chord-page.compact-fit .eng-end::before {
+      top: -9px;
+      font-size: 8px;
+      line-height: 1;
+    }
+    .chord-page.compact-fit .eng-mark {
+      font-size: 9.5px;
+      padding: 1px 3px;
+      min-width: 36px;
+    }
+    .chord-page.compact-fit .eng-num {
+      font-size: 8px;
+    }
+    .chord-page.compact-fit .eng-bar {
+      min-height: 0;
+      padding: 2px 5px;
+      gap: 1px;
+      justify-content: center;
+    }
+    .chord-page.compact-fit .eng-ch {
+      font-size: clamp(10.5px, 1.0vw, 13.5px);
+      gap: 4px;
+    }
+    .chord-page.compact-fit .eng-cue {
+      font-size: 7.5px;
+      padding: 0 2px;
+      line-height: 1.15;
+    }
+    .chord-page.compact-fit .eng-sl {
+      display: none;
+    }
+    .chord-page.compact-fit .eng-lyr {
+      font-size: clamp(8.5px, 0.78vw, 11px);
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chord-page.compact-fit .eng-foot {
+      margin-top: 2px;
+      padding-top: 3px;
+      font-size: 9px;
+    }
     @media (max-width: 640px) {
       .chord-page { padding: 12px 10px; }
       .eng-sys { grid-template-columns: 1fr; gap: 2px; }
@@ -1762,7 +1836,7 @@
 
     const CHORD_CHART_HTML = {
       'hwh-capo3': [
-        `<div class="chord-page">
+        `<div class="chord-page compact-fit">
           <div class="eng-head">
             <h3>화해를 전하리 (1/2)</h3>
             <span class="eng-badge">CAPO 3 · G폼 · 원곡 B♭ (♩=150)</span>
@@ -1847,7 +1921,7 @@
             </div></div>
           <div class="eng-foot"><span>변환: B♭→G · B♭/D→G/B · E♭→C · F→D · Fsus4→Dsus4 · Gm7→Em7 · Cm7→Am7 · A♭→F · D/F♯→B/D♯</span><span>1/2</span></div>
         </div>`,
-        `<div class="chord-page">
+        `<div class="chord-page compact-fit">
           <div class="eng-head">
             <h3>화해를 전하리 (2/2)</h3>
             <span class="eng-badge">B1 ~ Outro · CAPO 3 · G폼</span>
