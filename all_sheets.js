@@ -942,55 +942,55 @@ window.ENGRAVED_SONGS = [
           {
             label: 'V', num: '1–4', cols: 4, repL: true,
             bars: [
-              { ch: 'F', lyr: '1. 우리는\n2. 우리는' },
-              { ch: 'Gm7', lyr: '하나님의 자녀\n주의 몸된 교회' },
-              { ch: 'Am7  Gm7', lyr: '—\n—' },
-              { ch: 'F', lyr: '주 사랑 안에\n모든 지체가' }
+              { ch: 'F  Gm7', lyr: '1. 우리는 하나님의 자\n2. 우리는 주의 몸된 교' },
+              { ch: 'Am7  Gm7', lyr: '녀 — (주)\n회 — (모)' },
+              { ch: 'F  Gm7', lyr: '사랑 안에 우리 거할\n든 지체가 하나 될' },
+              { ch: 'F/A', lyr: '때 — (주님)\n때 — (예수)' }
             ]
           },
           {
             label: '', num: '5–8', cols: 4, repR: true,
             bars: [
-              { ch: 'Gm7  F/A', lyr: '우리 거할 때\n하나 될 때' },
-              { ch: 'Gm7  B♭/C  C/B♭', lyr: '주님 나를 사랑\n예수님의 마음을' },
-              { ch: 'Am7  D7', lyr: '하신 것 같이\n닮아가며' },
-              { ch: 'Gm7  /F  C', cue: ':||', lyr: '서로 사랑할 수 있네\n고통·즐거움 함께 나누네' }
+              { ch: 'Gm7  B♭/C  C/B♭', lyr: '나를 사랑하신 것 같\n님의 마음을 닮아 가' },
+              { ch: 'Am7  D7', lyr: '이 —\n며 —' },
+              { ch: 'Gm7  /F', lyr: '우리도 서로 사랑할 수 있\n고통과 즐거움 함께 나누' },
+              { ch: 'C', cue: ':||', lyr: '네 —\n네 —' }
             ]
           },
           {
             label: 'C (F)', num: '9–12', cols: 4, repL: true,
             bars: [
-              { ch: 'F  FM7', lyr: '하나님 안에서' },
-              { ch: 'B♭M7', lyr: '우리 서로 이어져' },
-              { ch: 'F/A  Gm7', lyr: '주가 거하실' },
-              { ch: 'C  FM7', lyr: '성전이 되네 (모퉁)' }
+              { ch: 'F  FM7', lyr: '하나님 안에서 (우리)' },
+              { ch: 'B♭M7  F/A', lyr: '서로 이어져 (주가)' },
+              { ch: 'Gm7  C', lyr: '거하실 성전이 되' },
+              { ch: 'FM7', lyr: '네 — (모퉁)' }
             ]
           },
           {
             label: '', num: '13–16', cols: 4, repR: true,
             bars: [
-              { ch: 'B♭M7  B♭6', lyr: '잇돌 되신 예수와' },
-              { ch: 'F/A  Dm7', lyr: '하나 되게 하신' },
-              { ch: 'Gm7  C', lyr: '성령 안에 함께' },
-              { ch: 'F', cue: ':||', lyr: '지어져 가네' }
+              { ch: 'B♭M7  B♭6', lyr: '잇돌 되신 예수와 (하나)' },
+              { ch: 'F/A  Dm7', lyr: '되게 하신 성령 안에 (함께)' },
+              { ch: 'Gm7  C', lyr: '지어져 가' },
+              { ch: 'F', cue: ':||', lyr: '네 —' }
             ]
           },
           {
-            label: 'C (G)', num: '키업!', cols: 4,
+            label: 'C (G)', num: '17–20', cols: 4,
             bars: [
-              { ch: 'G  GM7', cue: 'G키 업', lyr: '하나님 안에서' },
-              { ch: 'CM7', lyr: '우리 서로 이어져' },
-              { ch: 'G/B  Am7', lyr: '주가 거하실' },
-              { ch: 'D7  GM7', lyr: '성전이 되네 (모퉁)' }
+              { ch: 'G  GM7', cue: 'G키 업', lyr: '하나님 안에서 (우리)' },
+              { ch: 'CM7  G/B', lyr: '서로 이어져 (주가)' },
+              { ch: 'Am7  D7', lyr: '거하실 성전이 되' },
+              { ch: 'GM7', lyr: '네 — (모퉁)' }
             ]
           },
           {
-            label: '', num: '17–20', cols: 4, finalR: true,
+            label: '', num: '21–24', cols: 4, finalR: true,
             bars: [
-              { ch: 'CM7  C6', lyr: '잇돌 되신 예수와' },
-              { ch: 'G/B  Em7', lyr: '하나 되게 하신' },
-              { ch: 'Am7  D7', lyr: '성령 안에 함께' },
-              { ch: 'G', lyr: '지어져 가네' }
+              { ch: 'CM7  C6', lyr: '잇돌 되신 예수와 (하나)' },
+              { ch: 'G/B  Em7', lyr: '되게 하신 성령 안에 (함께)' },
+              { ch: 'Am7  D7', lyr: '지어져 가' },
+              { ch: 'G', lyr: '네 —' }
             ]
           }
         ]
@@ -1012,55 +1012,55 @@ window.ENGRAVED_SONGS = [
           {
             label: 'V', num: '1–4', cols: 4, repL: true,
             bars: [
-              { ch: 'C', lyr: '1. 우리는\n2. 우리는' },
-              { ch: 'Dm7', lyr: '하나님의 자녀\n주의 몸된 교회' },
-              { ch: 'Em7  Dm7', lyr: '—\n—' },
-              { ch: 'C', lyr: '주 사랑 안에\n모든 지체가' }
+              { ch: 'C  Dm7', lyr: '1. 우리는 하나님의 자\n2. 우리는 주의 몸된 교' },
+              { ch: 'Em7  Dm7', lyr: '녀 — (주)\n회 — (모)' },
+              { ch: 'C  Dm7', lyr: '사랑 안에 우리 거할\n든 지체가 하나 될' },
+              { ch: 'C/E', lyr: '때 — (주님)\n때 — (예수)' }
             ]
           },
           {
             label: '', num: '5–8', cols: 4, repR: true,
             bars: [
-              { ch: 'Dm7  C/E', lyr: '우리 거할 때\n하나 될 때' },
-              { ch: 'Dm7  F/G  G/F', lyr: '주님 나를 사랑\n예수님의 마음을' },
-              { ch: 'Em7  A7', lyr: '하신 것 같이\n닮아가며' },
-              { ch: 'Dm7  /C  G', cue: ':||', lyr: '서로 사랑할 수 있네\n고통·즐거움 함께 나누네' }
+              { ch: 'Dm7  F/G  G/F', lyr: '나를 사랑하신 것 같\n님의 마음을 닮아 가' },
+              { ch: 'Em7  A7', lyr: '이 —\n며 —' },
+              { ch: 'Dm7  /C', lyr: '우리도 서로 사랑할 수 있\n고통과 즐거움 함께 나누' },
+              { ch: 'G', cue: ':||', lyr: '네 —\n네 —' }
             ]
           },
           {
             label: 'C (C폼)', num: '9–12', cols: 4, repL: true,
             bars: [
-              { ch: 'C  CM7', lyr: '하나님 안에서' },
-              { ch: 'FM7', lyr: '우리 서로 이어져' },
-              { ch: 'C/E  Dm7', lyr: '주가 거하실' },
-              { ch: 'G  CM7', lyr: '성전이 되네 (모퉁)' }
+              { ch: 'C  CM7', lyr: '하나님 안에서 (우리)' },
+              { ch: 'FM7  C/E', lyr: '서로 이어져 (주가)' },
+              { ch: 'Dm7  G', lyr: '거하실 성전이 되' },
+              { ch: 'CM7', lyr: '네 — (모퉁)' }
             ]
           },
           {
             label: '', num: '13–16', cols: 4, repR: true,
             bars: [
-              { ch: 'FM7  F6', lyr: '잇돌 되신 예수와' },
-              { ch: 'C/E  Am7', lyr: '하나 되게 하신' },
-              { ch: 'Dm7  G', lyr: '성령 안에 함께' },
-              { ch: 'C', cue: ':||', lyr: '지어져 가네' }
+              { ch: 'FM7  F6', lyr: '잇돌 되신 예수와 (하나)' },
+              { ch: 'C/E  Am7', lyr: '되게 하신 성령 안에 (함께)' },
+              { ch: 'Dm7  G', lyr: '지어져 가' },
+              { ch: 'C', cue: ':||', lyr: '네 —' }
             ]
           },
           {
-            label: 'C (D폼)', num: '키업!', cols: 4,
+            label: 'C (D폼)', num: '17–20', cols: 4,
             bars: [
-              { ch: 'D  DM7', cue: 'D폼 키업', lyr: '하나님 안에서' },
-              { ch: 'GM7', lyr: '우리 서로 이어져' },
-              { ch: 'D/F♯  Em7', lyr: '주가 거하실' },
-              { ch: 'A7  DM7', lyr: '성전이 되네 (모퉁)' }
+              { ch: 'D  DM7', cue: 'D폼 키업', lyr: '하나님 안에서 (우리)' },
+              { ch: 'GM7  D/F♯', lyr: '서로 이어져 (주가)' },
+              { ch: 'Em7  A7', lyr: '거하실 성전이 되' },
+              { ch: 'DM7', lyr: '네 — (모퉁)' }
             ]
           },
           {
-            label: '', num: '17–20', cols: 4, finalR: true,
+            label: '', num: '21–24', cols: 4, finalR: true,
             bars: [
-              { ch: 'GM7  G6', lyr: '잇돌 되신 예수와' },
-              { ch: 'D/F♯  Bm7', lyr: '하나 되게 하신' },
-              { ch: 'Em7  A7', lyr: '성령 안에 함께' },
-              { ch: 'D', cue: '카포 빼기', lyr: '지어져 가네' }
+              { ch: 'GM7  G6', lyr: '잇돌 되신 예수와 (하나)' },
+              { ch: 'D/F♯  Bm7', lyr: '되게 하신 성령 안에 (함께)' },
+              { ch: 'Em7  A7', lyr: '지어져 가' },
+              { ch: 'D', cue: '카포 빼기', lyr: '네 —' }
             ]
           }
         ]
