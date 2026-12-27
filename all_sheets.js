@@ -1214,8 +1214,12 @@ window.ENGRAVED_SONGS = [
   }
 ];
 
-// Shared helper: align chords & lyrics into proportional beat columns + right-align pickups
-window._renderAlignedBar = function (b, esc) {
+// Shared helper: 4-beat (1-2-3-4) or 6/8 visual ruler + exact beat-aligned chord/lyric placement
+window._renderAlignedBar = function (b, esc, meter) {
+  const is68 = String(meter || '').includes('6/8');
+  const rulerHtml = is68
+    ? '<div class="beat-ruler b6"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>'
+    : '<div class="beat-ruler"><span>1</span><span>2</span><span>3</span><span>4</span></div>';
   const chRaw = String(b.ch || '').trim();
   const chParts = chRaw ? chRaw.split(/\s{2,}/).filter(Boolean) : [];
   const cueHtml = b.cue
@@ -1225,7 +1229,6 @@ window._renderAlignedBar = function (b, esc) {
   const formatLyrLine = line => {
     const s = String(line || '').trim();
     if (!s || s === '—') return `<span class="beat-rest">&nbsp;</span>`;
-    // Move trailing pickup like "(주)", "(우리)", "(모퉁)", "(하나)" to right edge of bar
     const pm = s.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
     if (pm) {
       const main = pm[1].trim();
@@ -1236,7 +1239,33 @@ window._renderAlignedBar = function (b, esc) {
     return esc(s);
   };
 
-  // Single chord or no chord: standard row with right-aligned pickup support
+  // Explicit 4-beat placement via b.b = [{beat:1, ch:'G', lyr:'...'}, ...]
+  if (Array.isArray(b.b) && b.b.length) {
+    const totalBeats = is68 ? 6 : 4;
+    const colsHtml = b.b.map((item, idx) => {
+      const start = Math.max(1, Math.min(totalBeats, item.beat || 1));
+      const next = b.b[idx + 1];
+      const end = next ? Math.max(start + 1, Math.min(totalBeats + 1, next.beat || totalBeats + 1)) : totalBeats + 1;
+      const lyrHtml = item.lyr ? String(item.lyr).split('\n').map(formatLyrLine).join('<br>') : '&nbsp;';
+      return `
+        <div class="beat-col" style="grid-column:${start} / ${end};">
+          <div class="beat-ch">${esc(item.ch || '')}</div>
+          <div class="beat-lyr">${lyrHtml}</div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="eng-bar">
+        ${rulerHtml}
+        <div style="display:flex;align-items:flex-start;gap:4px;">
+          <div class="beat-grid" style="grid-template-columns: repeat(${totalBeats}, 1fr); flex:1;">${colsHtml}</div>
+          ${cueHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // Single chord or no chord
   if (chParts.length <= 1) {
     const chHtml = chParts.length
       ? `<span class="ch-list single"><span class="ch-tok">${esc(chParts[0])}</span></span>`
@@ -1244,6 +1273,7 @@ window._renderAlignedBar = function (b, esc) {
     const lyrLines = String(b.lyr || '').split('\n').map(formatLyrLine).join('<br>');
     return `
       <div class="eng-bar">
+        ${rulerHtml}
         <div class="eng-ch">${chHtml}${cueHtml}</div>
         ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
         <div class="eng-lyr">${b.lyr ? lyrLines : '&nbsp;'}</div>
@@ -1251,18 +1281,21 @@ window._renderAlignedBar = function (b, esc) {
     `;
   }
 
-  // Multi-chord measure: proportional beat columns so every chord sits over its lyric!
+  // Multi-chord measure snapped to natural musical beats (2 chords -> 1 & 3, 3 chords -> 1, 3, 4)
+  const totalBeats = is68 ? 6 : 4;
+  const defaultStarts = is68
+    ? (chParts.length === 2 ? [1, 4] : chParts.length === 3 ? [1, 3, 5] : chParts.map((_, i) => i + 1))
+    : (chParts.length === 2 ? [1, 3] : chParts.length === 3 ? [1, 3, 4] : [1, 2, 3, 4]);
+
   const lyrLinesRaw = String(b.lyr || '').split('\n');
   const colWords = chParts.map(() => []);
   const splitLineIntoCols = line => {
     const clean = String(line || '').trim();
     if (!clean || clean === '—') return chParts.map((_, i) => (i === 0 ? '—' : ''));
-    // Extract trailing pickup so it attaches to the final beat column
     let pickup = '';
     let body = clean;
     const pm = clean.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
     if (pm) { body = pm[1].trim(); pickup = ` (${pm[2].trim()})`; }
-    // Explicit '||' manual split takes priority
     if (body.includes('||')) {
       const segs = body.split('||').map(x => x.trim());
       return chParts.map((_, i) => (segs[i] || '') + (i === chParts.length - 1 ? pickup : ''));
@@ -1270,10 +1303,8 @@ window._renderAlignedBar = function (b, esc) {
     const tokens = body ? body.split(/\s+/).filter(Boolean) : [];
     const n = chParts.length;
     const buckets = Array.from({ length: n }, () => []);
-    if (tokens.length === 1 && tokens[0].length >= 2) {
-      // Single Korean word -> keep on beat 1
-      buckets[0].push(tokens[0]);
-    } else {
+    if (tokens.length === 1) buckets[0].push(tokens[0]);
+    else {
       tokens.forEach((tok, idx) => {
         const bi = Math.min(n - 1, Math.floor((idx * n) / Math.max(1, tokens.length)));
         buckets[bi].push(tok);
@@ -1281,16 +1312,14 @@ window._renderAlignedBar = function (b, esc) {
     }
     return buckets.map((arr, i) => arr.join(' ') + (i === n - 1 ? pickup : ''));
   };
-
-  lyrLinesRaw.forEach(line => {
-    const perCol = splitLineIntoCols(line);
-    perCol.forEach((txt, i) => colWords[i].push(txt));
-  });
+  lyrLinesRaw.forEach(line => splitLineIntoCols(line).forEach((t, i) => colWords[i].push(t)));
 
   const colsHtml = chParts.map((ch, i) => {
+    const start = defaultStarts[i] || Math.min(totalBeats, i + 1);
+    const end = i < chParts.length - 1 ? (defaultStarts[i + 1] || totalBeats + 1) : totalBeats + 1;
     const lyrHtml = colWords[i].map(formatLyrLine).join('<br>');
     return `
-      <div class="beat-col">
+      <div class="beat-col" style="grid-column:${start} / ${Math.max(start + 1, end)};">
         <div class="beat-ch">${esc(ch)}</div>
         <div class="beat-lyr">${lyrHtml || '&nbsp;'}</div>
       </div>
@@ -1299,8 +1328,9 @@ window._renderAlignedBar = function (b, esc) {
 
   return `
     <div class="eng-bar">
+      ${rulerHtml}
       <div style="display:flex;align-items:flex-start;gap:4px;">
-        <div class="beat-grid" style="grid-template-columns: repeat(${chParts.length}, 1fr); flex:1;">${colsHtml}</div>
+        <div class="beat-grid" style="grid-template-columns: repeat(${totalBeats}, 1fr); flex:1;">${colsHtml}</div>
         ${cueHtml}
       </div>
     </div>
@@ -1317,7 +1347,7 @@ window.renderEngravedSongFull = function (song, overrideForm, overrideNote) {
     if (sys.repR) cls.push('rep-r');
     if (sys.finalR) cls.push('fin-r');
     const colsStyle = `grid-template-columns: repeat(${sys.cols || 4}, 1fr);`;
-    const barsHtml = sys.bars.map(b => window._renderAlignedBar(b, esc)).join('');
+    const barsHtml = sys.bars.map(b => window._renderAlignedBar(b, esc, song.meter)).join('');
     const wrapCls = sys.ending ? 'eng-sys eng-end' : 'eng-sys';
     const wrapAttr = sys.ending ? ` data-end="${esc(sys.ending)}"` : '';
     return `
