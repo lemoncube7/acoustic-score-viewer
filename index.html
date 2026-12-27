@@ -1131,10 +1131,11 @@
       <div class="group" style="flex:1;min-width:0;">
         <input type="file" id="fileInput" accept=".pdf,image/*" multiple hidden />
         <button class="primary" id="btnFileList" title="다른 악보 파일 선택">📁 파일</button>
-        <div class="now-playing" id="nowPlaying" title="클릭해서 현재 페이지 곡 메모 수정">
+        <div class="now-playing" id="nowPlaying" title="클릭해서 곡 메모 / 스트로크 수정">
           <span class="song-title" id="curTitle">악보 불러오는 중...</span>
           <span class="badge key" id="curKey" style="display:none;"></span>
           <span class="badge capo hide-sm" id="curCapo" style="display:none;"></span>
+          <span class="badge hide-sm" id="curStrum" style="display:none;color:#fde68a;border-color:rgba(245,158,11,0.35);"></span>
           <span class="badge hide-sm" id="curBpm" style="display:none;"></span>
         </div>
       </div>
@@ -1203,6 +1204,7 @@
       <button id="btnInk">✎ 필기 모드 (P)</button>
       <button id="btnChord">T 코드 덮기 (T)</button>
       <button id="btnCapo">🎸 카포 계산기 (C)</button>
+      <button id="btnStrumOpen">🥁 스트로크 메모</button>
       <button id="btnLight">💡 무대 조명 (M)</button>
       <button id="btnPrevSong">⏮ 이전 곡</button>
       <button id="btnNextSong">⏭ 다음 곡</button>
@@ -1372,6 +1374,20 @@
       <div class="field" style="flex:1;margin:0;">
         <label>Capo</label>
         <input type="text" id="noteCapo" placeholder="예: 3 (G폼)" />
+      </div>
+    </div>
+    <div class="field">
+      <label>스트로크 (곡 전체 리듬)</label>
+      <input type="text" id="noteStrum" placeholder="예: ↓ ↓ ↑ ↑ ↓ ↑ (칼립소)" />
+      <div class="rec-chips" id="strumChips" style="margin-top:6px;">
+        <button type="button" class="strum-chip" data-s="↓ ↓ ↑ ↑ ↓ ↑" style="padding:3px 7px;font-size:11px;">↓ ↓ ↑ ↑ ↓ ↑</button>
+        <button type="button" class="strum-chip" data-s="↓ - ↓ ↑ - ↑ ↓ ↑" style="padding:3px 7px;font-size:11px;">↓ - ↓ ↑ - ↑ ↓ ↑</button>
+        <button type="button" class="strum-chip" data-s="↓ ↓ ↓ ↓" style="padding:3px 7px;font-size:11px;">↓ ↓ ↓ ↓</button>
+        <button type="button" class="strum-chip" data-s="↓ - ↓ ↑ ↓ ↑" style="padding:3px 7px;font-size:11px;">↓ - ↓ ↑ ↓ ↑</button>
+        <button type="button" class="strum-chip" data-s="↓ · · ↓ · ·" style="padding:3px 7px;font-size:11px;">6/8 ↓··↓··</button>
+        <button type="button" class="strum-chip" data-s="8비트 팜뮤트" style="padding:3px 7px;font-size:11px;">팜뮤트</button>
+        <button type="button" class="strum-chip" data-s="아르페지오" style="padding:3px 7px;font-size:11px;">아르페지오</button>
+        <button type="button" class="strum-chip" data-s="하프타임" style="padding:3px 7px;font-size:11px;">하프타임</button>
       </div>
     </div>
     <div class="field">
@@ -1951,6 +1967,7 @@
     const curTitle = $('curTitle');
     const curKey = $('curKey');
     const curCapo = $('curCapo');
+    const curStrum = $('curStrum');
     const curBpm = $('curBpm');
     const overviewOverlay = $('overviewOverlay');
     const overviewGrid = $('overviewGrid');
@@ -2611,8 +2628,25 @@
       curKey.style.display = meta.key ? '' : 'none';
       curCapo.textContent = meta.capo ? `Capo ${meta.capo}` : '';
       curCapo.style.display = meta.capo ? '' : 'none';
+      const strumVal = meta.strum || '';
+      curStrum.textContent = strumVal ? `🥁 ${strumVal}` : '';
+      curStrum.style.display = strumVal ? '' : 'none';
       curBpm.textContent = meta.bpm ? `${meta.bpm} BPM` : '';
       curBpm.style.display = meta.bpm ? '' : 'none';
+
+      // Inject clean inline strumming badge inside engraved chord-page header if saved
+      pagesWrap.querySelectorAll('.chord-page').forEach(cp => {
+        const old = cp.querySelector('.eng-strum-bar');
+        if (old) old.remove();
+        if (strumVal) {
+          const bar = document.createElement('div');
+          bar.className = 'eng-strum-bar';
+          bar.style.cssText = 'margin:-4px 0 8px;padding:3px 8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:5px;font-size:11px;font-weight:800;color:#92400e;';
+          bar.textContent = `🥁 스트로크: ${strumVal}`;
+          const head = cp.querySelector('.eng-head');
+          if (head && head.nextSibling) cp.insertBefore(bar, head.nextSibling);
+        }
+      });
 
       if (showBanner && meta.form && loadedDocs.has(activeSetlistId)) {
         formBannerText.textContent = meta.memo ? `${meta.form}   ·   ${meta.memo}` : meta.form;
@@ -3056,6 +3090,7 @@
       $('noteKey').value = m.key || '';
       $('noteBpm').value = m.bpm || '';
       $('noteCapo').value = m.capo || '';
+      $('noteStrum').value = m.strum || '';
       $('noteForm').value = m.form || '';
       $('noteMemo').value = m.memo || '';
       $('noteBlank').checked = !!m.blank;
@@ -3345,6 +3380,15 @@
     });
     $('btnCloseOverview').addEventListener('click', () => overviewOverlay.classList.remove('open'));
     $('btnCapo').addEventListener('click', () => openDrawer('capoDrawer'));
+    $('btnStrumOpen').addEventListener('click', () => {
+      openDrawer('noteDrawer');
+      setTimeout(() => $('noteStrum').focus(), 50);
+    });
+    document.querySelectorAll('.strum-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('noteStrum').value = btn.dataset.s;
+      });
+    });
     $('btnLight').addEventListener('click', () => openDrawer('lightDrawer'));
     $('btnSettings').addEventListener('click', () => openDrawer('settingsDrawer'));
     $('nowPlaying').addEventListener('click', () => openDrawer('noteDrawer'));
@@ -3389,6 +3433,7 @@
         key: $('noteKey').value.trim(),
         bpm: $('noteBpm').value.trim(),
         capo: $('noteCapo').value.trim(),
+        strum: $('noteStrum').value.trim(),
         form: $('noteForm').value.trim(),
         memo: $('noteMemo').value.trim(),
         blank: $('noteBlank').checked
