@@ -849,10 +849,12 @@ window.ENGRAVED_SONGS = [
   }
 ];
 
-window.renderEngravedSongPage = function (song, pageIndex) {
+window.renderEngravedSongPage = function (song, pageIndex, overrideForm, overrideNote) {
   const pg = song.pages[pageIndex];
   if (!pg) return '';
   const total = song.pages.length;
+  const formText = overrideForm !== undefined ? overrideForm : song.form;
+  const noteText = overrideNote !== undefined ? overrideNote : song.note;
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
 
   const sysHtml = pg.systems.map(sys => {
@@ -891,12 +893,89 @@ window.renderEngravedSongPage = function (song, pageIndex) {
         <h3>${esc(song.title)}${total > 1 ? ` (${pageIndex + 1}/${total})` : ''}</h3>
         <span class="eng-badge">Key ${esc(song.key)} · ${esc(song.meter || '4/4')}${song.bpm ? ` · ♩=${esc(song.bpm)}` : ''}</span>
       </div>
-      ${pageIndex === 0 && song.form ? `<div class="eng-flow"><strong>송폼:</strong> ${esc(song.form)}</div>` : ''}
+      ${pageIndex === 0 && formText ? `<div class="eng-flow"><strong>송폼:</strong> ${esc(formText)}</div>` : ''}
       ${sysHtml}
       <div class="eng-foot">
-        <span>${esc(song.note || '')}</span>
+        <span>${esc(noteText || '')}</span>
         <span>${pageIndex + 1} / ${total}</span>
       </div>
     </div>
   `;
 };
+
+// Bundled engraved setlists matching each PDF file's exact order and handwritten song form
+window.ENGRAVED_SETLISTS = [
+  {
+    id: 'bundle-start',
+    name: '겨집 시작예배 (코드보)',
+    items: [
+      { songId: 'song-hangle',  form: '4 - V - V - 4 - V(1학년) - 4 - V(2학년) - 4 - V(3,4학년) - 4 - V(예비대학부) - V(다같이) - V(rit.)', note: '겨집 시작예배.pdf 기준' },
+      { songId: 'song-spirit',  form: '8 - V - P.C - C - C - 8 - V - P.C - P.C - C - C - C - 8', note: '겨집 시작예배.pdf 기준' },
+      { songId: 'song-justice', form: '4 - V1 - C - V2 - C - C', note: '겨집 시작예배.pdf 기준 (V1-C-V2-C-C)' }
+    ]
+  },
+  {
+    id: 'bundle-day1',
+    name: '겨집 1일차 (코드보)',
+    items: [
+      { songId: 'song-found',     form: '8 - V - P.C - C - 4 - V - P.C - C - P.C2 - C2 - Tag (4분 40초)', note: '겨집 1일차.pdf 기준' },
+      { songId: 'song-friend',    form: '8 - V - C - 2 - V - C - 8 - B - B - C - 넘쳐흐르는 (4분 40초)', note: '겨집 1일차.pdf 기준' },
+      { songId: 'song-dancing',   form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', note: '겨집 1일차.pdf 기준' },
+      { songId: 'song-love-me',   form: '5 - V - C - V - V - C - C - 1 - B - C - C', note: '겨집 1일차.pdf 기준 (V 두 번)' },
+      { songId: 'song-in-christ', form: 'C - 5 - V - C - C - 1 - B - C - C', note: '겨집 1일차.pdf 기준 (C-5-V-C-C-1-B-C-C)' }
+    ]
+  },
+  {
+    id: 'bundle-day1-1',
+    name: '겨집 1일차 (1) (코드보)',
+    items: [
+      { songId: 'song-found',     form: '8 - V - P.C - C - 4 - V - P.C - C - P.C2 - C2 - Tag (4분 40초)', note: '겨집 1일차 (1).pdf 기준' },
+      { songId: 'song-friend',    form: '8 - V - C - 2 - V\' - C - 8 - B - B - C - 넘쳐흐르는 2 (4분 40초)', note: '겨집 1일차 (1).pdf 기준 (V\', 넘쳐흐르는 2)' },
+      { songId: 'song-dancing',   form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', note: '겨집 1일차 (1).pdf 기준' },
+      { songId: 'song-love-me',   form: '5 - V - C - V - C - C - 1 - B - C - C', note: '겨집 1일차 (1).pdf 기준 (V 한 번)' },
+      { songId: 'song-in-christ', form: 'C - B - C - C', note: '겨집 1일차 (1).pdf 기준 (C-B-C-C)' }
+    ]
+  },
+  {
+    id: 'bundle-day2',
+    name: '겨집 2일차 (코드보)',
+    items: [
+      { songId: 'hwh-capo3',         form: 'Intro - ||: V(9) - Inter1 - P - C1 - C2 - 1. Inter2 :|| (9마디로) - 2. Inter3 - B1 - B2 - C1\' - C2\' - C2\'\' - C2\'\'\' - Outro', note: '겨집 2일차.pdf 기준 · Capo 3 (G폼)' },
+      { songId: 'song-love-more',    form: 'ITR - V - P - C - 1. ITL1 :|| - 2. ITL2 - B - B - C* - C - bis.', note: '겨집 2일차.pdf 기준' },
+      { songId: 'song-sing-in-lord', form: '1 - C - 10 - V - C - 4 - V - C - B - C - C - 4 - C2 - C2 (도돌이 X)', note: '겨집 2일차.pdf 기준 (B 뒤 C 두 번)' },
+      { songId: 'song-built',        form: '4 - V - C - 4 - V - C - C - C(키업 G) - C - 예수 하나님의 공의 C', note: '겨집 2일차.pdf 기준' },
+      { songId: 'song-justice',      form: '4 - V1 - V2 - C - C', note: '겨집 2일차.pdf 기준 (V1-V2-C-C)' }
+    ]
+  },
+  {
+    id: 'bundle-day3',
+    name: '겨집 3일차 (코드보)',
+    items: [
+      { songId: 'song-spirit',     form: '8 - V - P.C - C - C - 8 - V - P.C - P.C - C - C - C - 8', note: '겨집 3일차.pdf 기준' },
+      { songId: 'song-love-more',  form: 'ITR - V - P - C - 1. ITL1 :|| - 2. ITL2 - B - B - C* - C - bis.', note: '겨집 3일차.pdf 기준' },
+      { songId: 'song-dancing',    form: '8 - V - P.C - C - C - 8 - V - P.C - P.C - C - C - C', note: '겨집 3일차.pdf 기준 (8-V-P.C 시작)' },
+      { songId: 'song-church',     form: '9 - V - 4 - V - C - 2 - V - C1 - C2 - 선한 능력으로 I', note: '겨집 3일차.pdf 기준' },
+      { songId: 'song-good-power', form: '8 - V1 - V2 - C - V3 - V3 - C - V4 - C - C', note: '겨집 3일차.pdf 기준' }
+    ]
+  },
+  {
+    id: 'bundle-festival',
+    name: '페스티벌 (코드보)',
+    items: [
+      { songId: 'hwh-capo3',         form: 'Intro - ||: V(9) - Inter1 - P - C1 - C2 - 1. Inter2 :|| (9마디로) - 2. Inter3 - B1 - B2 - C1\' - C2\'', note: '페스티벌.pdf 기준 · C2\'에서 마무리 · Capo 3 (G폼)' },
+      { songId: 'song-friend',       form: '8 - V - C - 2 - V\' - C - 8 - B - B - C - 넘쳐흐르는 2 (4분 40초)', note: '페스티벌.pdf 기준' },
+      { songId: 'song-dancing',      form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', note: '페스티벌.pdf 기준' },
+      { songId: 'song-love-more',    form: 'ITR - V - P - C - 1. ITL1 :|| - 2. ITL2 - B - B - C* - C - bis.', note: '페스티벌.pdf 기준' },
+      { songId: 'song-sing-in-lord', form: '1 - C - 10 - V - C - 4 - V - C - B - C - 4 - C2 - C2 (2 도돌이 X)', note: '페스티벌.pdf 기준 (B 뒤 C 한 번)' }
+    ]
+  },
+  {
+    id: 'bundle-closing',
+    name: '겨집 마침예배 (코드보)',
+    items: [
+      { songId: 'song-found',      form: '8 - V - P.C - C - 4 - V - P.C - C - P.C2 - C2 - Tag (4분 40초)', note: '겨집 마침예배.pdf 기준' },
+      { songId: 'song-church',     form: '9 - V - 4 - V - C - 2 - V - C1 - C2 - 선한 능력으로 I', note: '겨집 마침예배.pdf 기준' },
+      { songId: 'song-good-power', form: '8 - V1 - V2 - C - V3 - V3 - C - V4(키업) - C - C', note: '겨집 마침예배.pdf 기준 (V4 키업 메모)' }
+    ]
+  }
+];

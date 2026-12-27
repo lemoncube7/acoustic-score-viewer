@@ -1729,12 +1729,15 @@
     };
 
     // Register all 13 engraved original-key songs from all_sheets.js
+    const SONG_BY_ID = {};
     if (window.ENGRAVED_SONGS && window.renderEngravedSongPage) {
       window.ENGRAVED_SONGS.forEach(song => {
+        SONG_BY_ID[song.id] = song;
         PRESET_SETLISTS.push({
           id: song.id,
           name: `🎵 ${song.name}`,
           isChordChart: true,
+          isSingleSong: true,
           pages: song.pages.map((_, i) => ({
             page: i + 1,
             title: `${song.title}${song.pages.length > 1 ? ` (${i + 1}/${song.pages.length})` : ''}`,
@@ -1746,6 +1749,61 @@
           }))
         });
         CHORD_CHART_HTML[song.id] = song.pages.map((_, i) => window.renderEngravedSongPage(song, i));
+      });
+    }
+
+    // Mark standalone 화해를 전하리 as single song
+    const hwhSingle = PRESET_SETLISTS.find(p => p.id === 'hwh-capo3');
+    if (hwhSingle) hwhSingle.isSingleSong = true;
+
+    // Register 7 bundled chord-sheet setlists with each PDF file's exact order & handwritten song form
+    if (window.ENGRAVED_SETLISTS && window.renderEngravedSongPage) {
+      window.ENGRAVED_SETLISTS.forEach(bundle => {
+        const htmlPages = [];
+        const metaPages = [];
+        bundle.items.forEach(item => {
+          if (item.songId === 'hwh-capo3') {
+            const basePages = CHORD_CHART_HTML['hwh-capo3'] || [];
+            basePages.forEach((rawHtml, i) => {
+              const formNote = i === 0
+                ? `<div class="eng-flow" style="background:#fffbeb;border-color:#fcd34d;"><strong>이 파일 송폼:</strong> ${item.form}</div>`
+                : '';
+              htmlPages.push(rawHtml.replace('<div class="eng-flow">', `${formNote}<div class="eng-flow" style="display:none;">`));
+              metaPages.push({
+                page: metaPages.length + 1,
+                title: `화해를 전하리 (${i + 1}/2)`,
+                key: 'G폼 (원곡 Bb)',
+                bpm: '150',
+                capo: '3 (G폼)',
+                form: item.form,
+                memo: item.note
+              });
+            });
+            return;
+          }
+          const song = SONG_BY_ID[item.songId];
+          if (!song) return;
+          song.pages.forEach((_, i) => {
+            htmlPages.push(window.renderEngravedSongPage(song, i, item.form, item.note));
+            metaPages.push({
+              page: metaPages.length + 1,
+              title: `${song.title}${song.pages.length > 1 ? ` (${i + 1}/${song.pages.length})` : ''}`,
+              key: song.key,
+              bpm: song.bpm || '',
+              capo: '오픈/바레',
+              form: item.form,
+              memo: item.note
+            });
+          });
+        });
+        PRESET_SETLISTS.push({
+          id: bundle.id,
+          name: `🎼 ${bundle.name}`,
+          isChordChart: true,
+          isBundle: true,
+          pages: metaPages
+        });
+        CHORD_CHART_HTML[bundle.id] = htmlPages;
       });
     }
 
@@ -2851,12 +2909,13 @@
       if (!box) return;
       box.innerHTML = '';
       const entries = getAllSetlistEntries();
+      const bundleEntries = entries.filter(e => !!(getPreset(e.id)?.isBundle));
       const pdfEntries = entries.filter(e => !(getPreset(e.id)?.isChordChart));
-      const chartEntries = entries.filter(e => !!(getPreset(e.id)?.isChordChart));
+      const chartEntries = entries.filter(e => !!(getPreset(e.id)?.isSingleSong));
 
       const addSectionHeader = text => {
         const h = document.createElement('div');
-        h.style.cssText = 'font-size:11px;font-weight:800;color:var(--text-muted);margin:8px 2px 3px;letter-spacing:0.04em;';
+        h.style.cssText = 'font-size:11px;font-weight:800;color:var(--text-muted);margin:10px 2px 3px;letter-spacing:0.04em;';
         h.textContent = text;
         box.appendChild(h);
       };
@@ -2886,12 +2945,16 @@
         box.appendChild(b);
       };
 
+      if (bundleEntries.length) {
+        addSectionHeader('콘티별 코드 악보 묶음 (7개 · 파일별 송폼 반영)');
+        bundleEntries.forEach(addEntryBtn);
+      }
       if (pdfEntries.length) {
         addSectionHeader('원본 PDF 콘티 (7개)');
         pdfEntries.forEach(addEntryBtn);
       }
       if (chartEntries.length) {
-        addSectionHeader('정본 코드 악보 (14곡 · 화해를 전하리만 Capo 3)');
+        addSectionHeader('개별 곡 코드보 (14곡 · 화해를 전하리만 Capo 3)');
         chartEntries.forEach(addEntryBtn);
       }
     }
