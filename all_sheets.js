@@ -959,10 +959,17 @@ window.renderEngravedSongPage = function (song, pageIndex, overrideForm, overrid
     if (sys.repR) cls.push('rep-r');
     if (sys.finalR) cls.push('fin-r');
     const colsStyle = `grid-template-columns: repeat(${sys.cols || 4}, 1fr);`;
+    const renderChords = raw => {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const parts = s.split(/\s{2,}/).filter(Boolean);
+      const cls = parts.length === 1 ? 'ch-list single' : parts.length === 2 ? 'ch-list two' : 'ch-list';
+      return `<span class="${cls}">${parts.map(p => `<span class="ch-tok">${esc(p)}</span>`).join('')}</span>`;
+    };
     const barsHtml = sys.bars.map(b => `
       <div class="eng-bar">
         <div class="eng-ch">
-          <span>${esc(b.ch || '')}</span>
+          ${renderChords(b.ch)}
           ${b.cue ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>` : ''}
         </div>
         ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}

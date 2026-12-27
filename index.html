@@ -670,9 +670,30 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
       flex-wrap: wrap;
       letter-spacing: -0.02em;
+    }
+    .ch-list {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex: 1;
+      gap: 14px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .ch-tok {
+      white-space: nowrap;
+    }
+    .ch-list.single {
+      justify-content: flex-start;
+    }
+    .ch-list.two {
+      justify-content: flex-start;
+    }
+    .ch-list.two .ch-tok:first-child {
+      min-width: 48%;
     }
     .eng-ch sup { font-size: 0.65em; font-weight: 800; }
     .eng-cue {
