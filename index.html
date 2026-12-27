@@ -6,8 +6,10 @@
   <title>어쿠 악보뷰어 — 노트북 라이브 악보</title>
   <!-- PDF.js (온라인 시 자동 로드, 오프라인 시 내장 PDF 보기 지원) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- 업로드하신 8개 PDF 내장 데이터 (더블클릭만으로 즉시 악보 로드) -->
+  <!-- 업로드하신 7개 PDF 내장 데이터 (더블클릭만으로 즉시 악보 로드) -->
   <script src="pdfs_data.js"></script>
+  <!-- 전곡 13곡 정본 코드 악보 (원곡 키 · 바레 / 도돌이표·세뇨·코다·D.S. 포함) -->
+  <script src="all_sheets.js"></script>
   <style>
     :root {
       --bg: #0c0e12;
@@ -1726,6 +1728,27 @@
       ]
     };
 
+    // Register all 13 engraved original-key songs from all_sheets.js
+    if (window.ENGRAVED_SONGS && window.renderEngravedSongPage) {
+      window.ENGRAVED_SONGS.forEach(song => {
+        PRESET_SETLISTS.push({
+          id: song.id,
+          name: `🎵 ${song.name}`,
+          isChordChart: true,
+          pages: song.pages.map((_, i) => ({
+            page: i + 1,
+            title: `${song.title}${song.pages.length > 1 ? ` (${i + 1}/${song.pages.length})` : ''}`,
+            key: song.key,
+            bpm: song.bpm || '',
+            capo: '오픈/바레',
+            form: song.form || '',
+            memo: song.note || ''
+          }))
+        });
+        CHORD_CHART_HTML[song.id] = song.pages.map((_, i) => window.renderEngravedSongPage(song, i));
+      });
+    }
+
     const PRESET_GROUP_SUGGESTIONS = {
       start:    [{ label: '1-2, 3', val: '1-2, 3' }, { label: '1, 2, 3 (한쪽씩)', val: '1, 2, 3' }],
       day1:     [{ label: '날찾으신(1-2), 3-4, 5-6', val: '1-2, 3-4, 5-6' }, { label: '1-2, 3, 4, 5, 6', val: '1-2, 3, 4, 5, 6' }],
@@ -2827,7 +2850,18 @@
       const box = $('fileListBox');
       if (!box) return;
       box.innerHTML = '';
-      getAllSetlistEntries().forEach(entry => {
+      const entries = getAllSetlistEntries();
+      const pdfEntries = entries.filter(e => !(getPreset(e.id)?.isChordChart));
+      const chartEntries = entries.filter(e => !!(getPreset(e.id)?.isChordChart));
+
+      const addSectionHeader = text => {
+        const h = document.createElement('div');
+        h.style.cssText = 'font-size:11px;font-weight:800;color:var(--text-muted);margin:8px 2px 3px;letter-spacing:0.04em;';
+        h.textContent = text;
+        box.appendChild(h);
+      };
+
+      const addEntryBtn = entry => {
         const preset = getPreset(entry.id);
         const doc = loadedDocs.get(entry.id);
         const pageCount = doc ? doc.pageCount : (preset ? preset.pages.length : 0);
@@ -2850,7 +2884,16 @@
           showToast(`${entry.name} 열림`);
         });
         box.appendChild(b);
-      });
+      };
+
+      if (pdfEntries.length) {
+        addSectionHeader('원본 PDF 콘티 (7개)');
+        pdfEntries.forEach(addEntryBtn);
+      }
+      if (chartEntries.length) {
+        addSectionHeader('정본 코드 악보 (14곡 · 화해를 전하리만 Capo 3)');
+        chartEntries.forEach(addEntryBtn);
+      }
     }
 
     function openDrawer(id) {
