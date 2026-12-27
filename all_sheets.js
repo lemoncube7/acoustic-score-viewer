@@ -75,7 +75,7 @@ window.ENGRAVED_SONGS = [
       {
         systems: [
           {
-            label: 'Intro', num: '1–8', cols: 4,
+            label: 'Intro', num: '1–8', cols: 4, repL: true, repR: true, cue: '||: :||',
             bars: [
               { ch: 'F', sl: '/ / / /' },
               { ch: 'F', sl: '/ / / /' },
@@ -84,30 +84,57 @@ window.ENGRAVED_SONGS = [
             ]
           },
           {
-            label: 'V', num: '9–16', cols: 4, repL: true, repR: true, cue: '||: :||',
+            label: 'V', num: '9–12', cols: 4, repL: true,
             bars: [
-              { ch: 'F', lyr: '성령이여 내 영혼을' },
-              { ch: 'C', lyr: '충만케 하소서' },
-              { ch: 'F', lyr: '내 속에 강물이' },
-              { ch: 'C', lyr: '넘쳐나게' }
+              { ch: 'F', lyr: '성령이여' },
+              { ch: 'F', lyr: '내 영혼을' },
+              { ch: 'C', lyr: '충만케' },
+              { ch: 'C', lyr: '하소서' }
             ]
           },
           {
-            label: 'P.C', num: '17–26', cols: 4,
+            label: '', num: '13–16', cols: 4, repR: true,
+            bars: [
+              { ch: 'F', lyr: '내 속에' },
+              { ch: 'F', lyr: '강물이' },
+              { ch: 'C', lyr: '넘쳐나게' },
+              { ch: 'C', cue: ':||', lyr: '—' }
+            ]
+          },
+          {
+            label: 'P.C', num: '17–20', cols: 4,
             bars: [
               { ch: 'F', lyr: '오' },
-              { ch: 'Am', lyr: '성령 하나님' },
-              { ch: 'F', lyr: '날 다시' },
-              { ch: 'Am  |  G  |  C', cue: '// 끊어짐', lyr: '새롭게 하소서' }
+              { ch: 'F', lyr: '—' },
+              { ch: 'Am', lyr: '성령 하' },
+              { ch: 'Am', lyr: '나님' }
             ]
           },
           {
-            label: 'C', num: '27–34', cols: 4, repL: true, repR: true, cue: '||: :||',
+            label: '', num: '21–26', cols: 4,
             bars: [
-              { ch: 'C', lyr: '채우소서 내 영혼이' },
-              { ch: 'Am', lyr: '세상 유혹 다 이기고' },
+              { ch: 'F', lyr: '날' },
+              { ch: 'Am', lyr: '다시 새롭게' },
+              { ch: 'G', cue: '// 끊어짐', lyr: '하' },
+              { ch: 'C', lyr: '소서' }
+            ]
+          },
+          {
+            label: 'C', num: '27–30', cols: 4, repL: true,
+            bars: [
+              { ch: 'C', lyr: '채우소서' },
+              { ch: 'C', lyr: '내 영혼이' },
+              { ch: 'Am', lyr: '세상 유혹' },
+              { ch: 'Am', lyr: '다 이기고' }
+            ]
+          },
+          {
+            label: '', num: '31–34', cols: 4, repR: true,
+            bars: [
               { ch: 'G', lyr: '다시 주를 / 오직 주만' },
-              { ch: 'F', lyr: '닮아가도록 / 나타내도록' }
+              { ch: 'G', lyr: '닮아가도 / 나타내도' },
+              { ch: 'F', lyr: '록' },
+              { ch: 'F', cue: ':||', lyr: '—' }
             ]
           }
         ]
@@ -304,50 +331,53 @@ window.ENGRAVED_SONGS = [
       {
         systems: [
           {
-            label: 'Intro', num: '1–8', cols: 4, repL: true, repR: true, cue: '||: :||',
+            label: 'Intro', num: '1–4', cols: 4, repL: true, repR: true, cue: '||: :||',
             bars: [
-              { ch: 'C', sl: '/ / / /' }, { ch: 'Am7', sl: '/ / / /' }, { ch: 'Dm7', sl: '/ / / /' }, { ch: 'C', sl: '/ / / /', cue: '×2' }
+              { ch: 'C', sl: '/ / / /' }, { ch: 'Am7', sl: '/ / / /' }, { ch: 'Dm7', sl: '/ / / /' }, { ch: 'C', sl: '/ / / /', cue: '×2 (8마디)' }
             ]
           },
           {
-            label: 'A (V)', num: '', cols: 4, repL: true,
+            label: 'A (V)', num: '5–8', cols: 4, repL: true,
             bars: [
-              { ch: 'C', lyr: '주님 어찌 날 생각하시는지' },
-              { ch: 'Am7', lyr: '들으시는지' },
-              { ch: 'Dm7', lyr: '내 기도' },
-              { ch: 'C', lyr: '—' }
+              { ch: 'C', lyr: '주님 어찌 날 생각하시는' },
+              { ch: 'Am7', lyr: '지' },
+              { ch: 'Dm7', lyr: '들으시는지' },
+              { ch: 'C', lyr: '내 기도' }
             ]
           },
           {
-            label: '', num: '', cols: 4,
+            label: '', num: '9–12', cols: 4,
             bars: [
-              { ch: 'C', lyr: '주님 진실로 날 생각하시네' },
-              { ch: 'Am7', lyr: '날 사랑하네' },
-              { ch: 'Dm7', lyr: '—' },
-              { ch: '1. B♭add2', cue: ':||', lyr: '놀라워라' }
+              { ch: 'C', lyr: '주님 진실로 날 생각하시' },
+              { ch: 'Am7', lyr: '네' },
+              { ch: 'Dm7', lyr: '날 사랑하네' },
+              { ch: 'B♭add2', cue: '1. :||', lyr: '놀라워라' }
             ]
           },
           {
-            label: '', num: '', cols: 3, ending: '2.',
+            label: '', num: '2.', cols: 4, ending: '2. (반복 후 여기로)',
             bars: [
-              { ch: 'B♭add2', lyr: '놀라워라' }, { ch: 'B♭add2', lyr: '놀라워라' }, { ch: 'B♭add2', lyr: '놀라워라' }
+              { ch: 'B♭add2', lyr: '놀라워라' },
+              { ch: 'B♭add2', lyr: '놀라워라' },
+              { ch: 'B♭add2', lyr: '놀라워라' },
+              { ch: '—', lyr: '—' }
             ]
           },
           {
-            label: 'B (C)', num: '𝄋', cols: 4, segno: true,
+            label: 'B (C)', num: '𝄋', cols: 4, repL: true, segno: true,
             bars: [
               { ch: 'C', cue: '𝄋', lyr: '나는 주의 친구' },
               { ch: 'Am7', lyr: '나는 주의 친구' },
               { ch: 'Dm7', lyr: '주님 날 친구로' },
-              { ch: '1. C  |  2. C (Fine)', cue: 'Fine', lyr: '부르셨네' }
+              { ch: 'C', cue: '1. :|| / 2. Fine', lyr: '부르셨네' }
             ]
           },
           {
             label: 'C (B)', num: '', cols: 4, repL: true, repR: true, cue: '||: :||',
             bars: [
               { ch: 'Fadd2', lyr: '전능하신 영광' },
-              { ch: 'C/E', lyr: '의 주 주는 내' },
-              { ch: 'Dm7(11)', lyr: '친구' },
+              { ch: 'C/E', lyr: '의 주 주는' },
+              { ch: 'Dm7(11)', lyr: '내 친구' },
               { ch: '1,2,3. Fadd2 (:||) / 4. F Gsus4', cue: 'D.S. al Fine', lyr: '내 친구' }
             ]
           }
@@ -370,43 +400,82 @@ window.ENGRAVED_SONGS = [
           {
             label: 'Intro', num: '1–4', cols: 4, repL: true, repR: true, cue: '||: :||',
             bars: [
-              { ch: 'C', cue: 'Only B.Guitar' }, { ch: 'C' }, { ch: 'Am7' }, { ch: 'Am7', cue: '×2 (주)' }
+              { ch: 'C', sl: '/ / / /', cue: 'Only B.Guitar' },
+              { ch: 'C', sl: '/ / / /' },
+              { ch: 'Am7', sl: '/ / / /' },
+              { ch: 'Am7', sl: '/ / / /', cue: '×2 (주)' }
             ]
           },
           {
-            label: 'Verse', num: '𝄋', cols: 4, repL: true, repR: true, segno: true,
+            label: 'Verse', num: '5–8', cols: 4, repL: true, segno: true,
             bars: [
               { ch: 'C', cue: '𝄋', lyr: '자비 춤추게 하네 / 영광 외치게 하네' },
+              { ch: 'C', lyr: '—' },
               { ch: 'Am7', lyr: '모든 것 다 해 찬양해 / 온 땅에서 주 높이며' },
-              { ch: 'F', lyr: '춤을 추며 / 주의 영광' },
-              { ch: 'C  (1. :|| / 2. 넘쳐)', cue: '1. :|| 2.', lyr: '자비 감사해 / 소리쳐 찬양해' }
+              { ch: 'Am7', lyr: '춤을 / 주의' }
             ]
           },
           {
-            label: 'P.C', num: '13–21', cols: 4,
+            label: '', num: '9–12', cols: 4, repR: true,
             bars: [
-              { ch: 'Dm7', cue: 'Band In', lyr: '넘쳐 흐르는 용서받은 영혼' },
-              { ch: 'C/E', lyr: '이제 주를 보네' },
-              { ch: 'F', lyr: '우린 멈출 수 없어' },
-              { ch: 'Gsus', lyr: '우리' }
+              { ch: 'F', lyr: '추며 / 영광' },
+              { ch: 'F', lyr: '자비 / 소리쳐' },
+              { ch: 'C', lyr: '감사해 / 찬양해' },
+              { ch: 'C', cue: '1. :|| / 2. 넘쳐', lyr: '—' }
             ]
           },
           {
-            label: 'Chorus', num: '𝄋𝄋', cols: 4, finalR: true,
+            label: 'P.C', num: '13–16', cols: 4,
             bars: [
-              { ch: 'C', cue: '𝄋𝄋 (Opt.) Break!', lyr: '는 춤추는 세대 되리' },
-              { ch: 'Dm7', lyr: '주 크신 자비로 춤추리라' },
-              { ch: 'F', lyr: '주의 자비로' },
-              { ch: 'C', cue: '(Opt.) Band In!', lyr: '주 영' }
+              { ch: 'Dm7', cue: 'Band In', lyr: '흐르는' },
+              { ch: 'Dm7', lyr: '용서받은' },
+              { ch: 'C/E', lyr: '영혼' },
+              { ch: 'C/E', lyr: '이제 주' }
             ]
           },
           {
-            label: '', num: '30–37', cols: 4, finalR: true,
+            label: '', num: '17–20', cols: 4,
             bars: [
-              { ch: 'C', lyr: '광 외치는 세대 되리' },
-              { ch: 'Dm7', lyr: '놀라운 주 영광 외치리라' },
-              { ch: 'F', lyr: '주의 영광을' },
-              { ch: 'C', cue: 'to Inter, Chorus / Fine', lyr: '우리' }
+              { ch: 'F', lyr: '를 보네' },
+              { ch: 'F', lyr: '—' },
+              { ch: 'Gsus', lyr: '우린 멈출 수 없' },
+              { ch: 'Gsus', lyr: '어 (우리)' }
+            ]
+          },
+          {
+            label: 'Chorus', num: '21–24', cols: 4,
+            bars: [
+              { ch: 'C', cue: '𝄋𝄋 Break!', lyr: '는 춤추는' },
+              { ch: 'C', lyr: '세대 되리' },
+              { ch: 'Dm7', lyr: '주 크신 자비로' },
+              { ch: 'Dm7', lyr: '춤추리라' }
+            ]
+          },
+          {
+            label: '', num: '25–28', cols: 4,
+            bars: [
+              { ch: 'F', lyr: '주' },
+              { ch: 'F', lyr: '의 자비로' },
+              { ch: 'C', cue: 'Band In!', lyr: '—' },
+              { ch: 'C', lyr: '(주 영)' }
+            ]
+          },
+          {
+            label: '', num: '29–32', cols: 4,
+            bars: [
+              { ch: 'C', lyr: '광 외치는' },
+              { ch: 'C', lyr: '세대 되리' },
+              { ch: 'Dm7', lyr: '놀라운 주 영광' },
+              { ch: 'Dm7', lyr: '외치리라' }
+            ]
+          },
+          {
+            label: '', num: '33–36', cols: 4, finalR: true,
+            bars: [
+              { ch: 'F', lyr: '주' },
+              { ch: 'F', lyr: '의 영광을' },
+              { ch: 'C', lyr: '(우리)' },
+              { ch: 'C', cue: 'to Inter, Chorus / Fine', lyr: '—' }
             ]
           }
         ]
@@ -719,30 +788,57 @@ window.ENGRAVED_SONGS = [
       {
         systems: [
           {
-            label: 'V', num: '1–8', cols: 4, repL: true, repR: true, cue: '||: :||',
+            label: 'V', num: '1–4', cols: 4, repL: true,
             bars: [
-              { ch: 'F  Gm7  Am7  Gm7', lyr: '우리는 하나님의 자녀 / 우리는 주의 몸된 교회' },
-              { ch: 'F  Gm7  F/A', lyr: '주 사랑 안에 우리 거할 때 / 모든 지체가 하나 될 때' },
-              { ch: 'Gm7  B♭/C  C/B♭  Am7  D7', lyr: '주님 나를 사랑하신 것 같이 / 예수님의 마음을 닮아가며' },
-              { ch: 'Gm7  /F  C', lyr: '우리도 서로 사랑할 수 있네 / 고통과 즐거움 함께 나누네' }
+              { ch: 'F', lyr: '우리는 / 주의' },
+              { ch: 'Gm7', lyr: '하나님의 자녀 / 몸된 교회' },
+              { ch: 'Am7  Gm7', lyr: '—' },
+              { ch: 'F', lyr: '주 사랑 안에 / 모든 지체가' }
             ]
           },
           {
-            label: 'C (F)', num: '9–16', cols: 4, repL: true, repR: true, cue: '||: :||',
+            label: '', num: '5–8', cols: 4, repR: true,
             bars: [
-              { ch: 'F  FM7  B♭M7', lyr: '하나님 안에서 우리 서로 이어져' },
-              { ch: 'F/A  Gm7  C  FM7', lyr: '주가 거하실 성전이 되네 (모퉁)' },
-              { ch: 'B♭M7  B♭6  F/A  Dm7', lyr: '잇돌 되신 예수와 하나 되게 하신' },
-              { ch: 'Gm7  C  F', lyr: '성령 안에 함께 지어져 가네' }
+              { ch: 'Gm7  F/A', lyr: '우리 거할 때 / 하나 될 때' },
+              { ch: 'Gm7  B♭/C  C/B♭', lyr: '주님 나를 사랑 / 예수님의 마음을' },
+              { ch: 'Am7  D7', lyr: '하신 것 같이 / 닮아가며' },
+              { ch: 'Gm7  /F  C', cue: ':||', lyr: '우리도 서로 사랑할 수 있네 / 고통과 즐거움 함께 나누네' }
             ]
           },
           {
-            label: 'C (G)', num: '키업!', cols: 4, finalR: true,
+            label: 'C (F)', num: '9–12', cols: 4, repL: true,
             bars: [
-              { ch: 'G  GM7  CM7', cue: 'G키 업', lyr: '하나님 안에서 우리 서로 이어져' },
-              { ch: 'G/B  Am7  D7  GM7', lyr: '주가 거하실 성전이 되네 (모퉁)' },
-              { ch: 'CM7  C6  G/B  Em7', lyr: '잇돌 되신 예수와 하나 되게 하신' },
-              { ch: 'Am7  D7  G', lyr: '성령 안에 함께 지어져 가네' }
+              { ch: 'F  FM7', lyr: '하나님 안에서' },
+              { ch: 'B♭M7', lyr: '우리 서로 이어져' },
+              { ch: 'F/A  Gm7', lyr: '주가 거하실' },
+              { ch: 'C  FM7', lyr: '성전이 되네 (모퉁)' }
+            ]
+          },
+          {
+            label: '', num: '13–16', cols: 4, repR: true,
+            bars: [
+              { ch: 'B♭M7  B♭6', lyr: '잇돌 되신 예수와' },
+              { ch: 'F/A  Dm7', lyr: '하나 되게 하신' },
+              { ch: 'Gm7  C', lyr: '성령 안에 함께' },
+              { ch: 'F', cue: ':||', lyr: '지어져 가네' }
+            ]
+          },
+          {
+            label: 'C (G)', num: '키업!', cols: 4,
+            bars: [
+              { ch: 'G  GM7', cue: 'G키 업', lyr: '하나님 안에서' },
+              { ch: 'CM7', lyr: '우리 서로 이어져' },
+              { ch: 'G/B  Am7', lyr: '주가 거하실' },
+              { ch: 'D7  GM7', lyr: '성전이 되네 (모퉁)' }
+            ]
+          },
+          {
+            label: '', num: '17–20', cols: 4, finalR: true,
+            bars: [
+              { ch: 'CM7  C6', lyr: '잇돌 되신 예수와' },
+              { ch: 'G/B  Em7', lyr: '하나 되게 하신' },
+              { ch: 'Am7  D7', lyr: '성령 안에 함께' },
+              { ch: 'G', lyr: '지어져 가네' }
             ]
           }
         ]
