@@ -1214,33 +1214,110 @@ window.ENGRAVED_SONGS = [
   }
 ];
 
+// Shared helper: align chords & lyrics into proportional beat columns + right-align pickups
+window._renderAlignedBar = function (b, esc) {
+  const chRaw = String(b.ch || '').trim();
+  const chParts = chRaw ? chRaw.split(/\s{2,}/).filter(Boolean) : [];
+  const cueHtml = b.cue
+    ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>`
+    : '';
+
+  const formatLyrLine = line => {
+    const s = String(line || '').trim();
+    if (!s || s === '—') return `<span class="beat-rest">&nbsp;</span>`;
+    // Move trailing pickup like "(주)", "(우리)", "(모퉁)", "(하나)" to right edge of bar
+    const pm = s.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+    if (pm) {
+      const main = pm[1].trim();
+      const pick = pm[2].trim();
+      const mainHtml = (!main || main === '—') ? `<span class="beat-rest">—</span>` : esc(main);
+      return `${mainHtml}<span class="beat-pickup">(${esc(pick)})</span>`;
+    }
+    return esc(s);
+  };
+
+  // Single chord or no chord: standard row with right-aligned pickup support
+  if (chParts.length <= 1) {
+    const chHtml = chParts.length
+      ? `<span class="ch-list single"><span class="ch-tok">${esc(chParts[0])}</span></span>`
+      : '';
+    const lyrLines = String(b.lyr || '').split('\n').map(formatLyrLine).join('<br>');
+    return `
+      <div class="eng-bar">
+        <div class="eng-ch">${chHtml}${cueHtml}</div>
+        ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
+        <div class="eng-lyr">${b.lyr ? lyrLines : '&nbsp;'}</div>
+      </div>
+    `;
+  }
+
+  // Multi-chord measure: proportional beat columns so every chord sits over its lyric!
+  const lyrLinesRaw = String(b.lyr || '').split('\n');
+  const colWords = chParts.map(() => []);
+  const splitLineIntoCols = line => {
+    const clean = String(line || '').trim();
+    if (!clean || clean === '—') return chParts.map((_, i) => (i === 0 ? '—' : ''));
+    // Extract trailing pickup so it attaches to the final beat column
+    let pickup = '';
+    let body = clean;
+    const pm = clean.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+    if (pm) { body = pm[1].trim(); pickup = ` (${pm[2].trim()})`; }
+    // Explicit '||' manual split takes priority
+    if (body.includes('||')) {
+      const segs = body.split('||').map(x => x.trim());
+      return chParts.map((_, i) => (segs[i] || '') + (i === chParts.length - 1 ? pickup : ''));
+    }
+    const tokens = body ? body.split(/\s+/).filter(Boolean) : [];
+    const n = chParts.length;
+    const buckets = Array.from({ length: n }, () => []);
+    if (tokens.length === 1 && tokens[0].length >= 2) {
+      // Single Korean word -> keep on beat 1
+      buckets[0].push(tokens[0]);
+    } else {
+      tokens.forEach((tok, idx) => {
+        const bi = Math.min(n - 1, Math.floor((idx * n) / Math.max(1, tokens.length)));
+        buckets[bi].push(tok);
+      });
+    }
+    return buckets.map((arr, i) => arr.join(' ') + (i === n - 1 ? pickup : ''));
+  };
+
+  lyrLinesRaw.forEach(line => {
+    const perCol = splitLineIntoCols(line);
+    perCol.forEach((txt, i) => colWords[i].push(txt));
+  });
+
+  const colsHtml = chParts.map((ch, i) => {
+    const lyrHtml = colWords[i].map(formatLyrLine).join('<br>');
+    return `
+      <div class="beat-col">
+        <div class="beat-ch">${esc(ch)}</div>
+        <div class="beat-lyr">${lyrHtml || '&nbsp;'}</div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="eng-bar">
+      <div style="display:flex;align-items:flex-start;gap:4px;">
+        <div class="beat-grid" style="grid-template-columns: repeat(${chParts.length}, 1fr); flex:1;">${colsHtml}</div>
+        ${cueHtml}
+      </div>
+    </div>
+  `;
+};
+
 window.renderEngravedSongFull = function (song, overrideForm, overrideNote) {
   const formText = overrideForm !== undefined ? overrideForm : song.form;
   const noteText = overrideNote !== undefined ? overrideNote : song.note;
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
-  const renderChords = raw => {
-    const s = String(raw || '').trim();
-    if (!s) return '';
-    const parts = s.split(/\s{2,}/).filter(Boolean);
-    const cls = parts.length === 1 ? 'ch-list single' : parts.length === 2 ? 'ch-list two' : 'ch-list';
-    return `<span class="${cls}">${parts.map(p => `<span class="ch-tok">${esc(p)}</span>`).join('')}</span>`;
-  };
   const renderSys = sys => {
     const cls = ['eng-bars'];
     if (sys.repL) cls.push('rep-l');
     if (sys.repR) cls.push('rep-r');
     if (sys.finalR) cls.push('fin-r');
     const colsStyle = `grid-template-columns: repeat(${sys.cols || 4}, 1fr);`;
-    const barsHtml = sys.bars.map(b => `
-      <div class="eng-bar">
-        <div class="eng-ch">
-          ${renderChords(b.ch)}
-          ${b.cue ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>` : ''}
-        </div>
-        ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
-        <div class="eng-lyr">${b.lyr ? esc(b.lyr).replace(/\n/g, '<br>') : '&nbsp;'}</div>
-      </div>
-    `).join('');
+    const barsHtml = sys.bars.map(b => window._renderAlignedBar(b, esc)).join('');
     const wrapCls = sys.ending ? 'eng-sys eng-end' : 'eng-sys';
     const wrapAttr = sys.ending ? ` data-end="${esc(sys.ending)}"` : '';
     return `
@@ -1289,23 +1366,7 @@ window.renderEngravedSongPage = function (song, pageIndex, overrideForm, overrid
     if (sys.repR) cls.push('rep-r');
     if (sys.finalR) cls.push('fin-r');
     const colsStyle = `grid-template-columns: repeat(${sys.cols || 4}, 1fr);`;
-    const renderChords = raw => {
-      const s = String(raw || '').trim();
-      if (!s) return '';
-      const parts = s.split(/\s{2,}/).filter(Boolean);
-      const cls = parts.length === 1 ? 'ch-list single' : parts.length === 2 ? 'ch-list two' : 'ch-list';
-      return `<span class="${cls}">${parts.map(p => `<span class="ch-tok">${esc(p)}</span>`).join('')}</span>`;
-    };
-    const barsHtml = sys.bars.map(b => `
-      <div class="eng-bar">
-        <div class="eng-ch">
-          ${renderChords(b.ch)}
-          ${b.cue ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>` : ''}
-        </div>
-        ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
-        <div class="eng-lyr">${b.lyr ? esc(b.lyr).replace(/\n/g, '<br>') : '&nbsp;'}</div>
-      </div>
-    `).join('');
+    const barsHtml = sys.bars.map(b => window._renderAlignedBar(b, esc)).join('');
 
     const wrapCls = sys.ending ? 'eng-sys eng-end' : 'eng-sys';
     const wrapAttr = sys.ending ? ` data-end="${esc(sys.ending)}"` : '';
