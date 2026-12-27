@@ -929,32 +929,32 @@ window.ENGRAVED_SONGS = [
   },
   {
     id: 'song-built',
-    name: '함께 지어져 가네 (F→G)',
+    name: '함께 지어져 가네 (F→G · 원곡)',
     title: '함께 지어져 가네 (Being Built Together)',
     key: 'F → G',
     meter: '4/4',
     bpm: '',
     form: '4 - V - C - 4 - V - C - C - C(키업 G) - C - 예수 하나님의 공의 C',
-    note: '겨집 2일차.pdf p7 (이찬행)',
+    note: '겨집 2일차.pdf p7 (이찬행) · 원곡 노카포',
     pages: [
       {
         systems: [
           {
             label: 'V', num: '1–4', cols: 4, repL: true,
             bars: [
-              { ch: 'F', lyr: '우리는 / 주의' },
-              { ch: 'Gm7', lyr: '하나님의 자녀 / 몸된 교회' },
-              { ch: 'Am7  Gm7', lyr: '—' },
-              { ch: 'F', lyr: '주 사랑 안에 / 모든 지체가' }
+              { ch: 'F', lyr: '1. 우리는\n2. 우리는' },
+              { ch: 'Gm7', lyr: '하나님의 자녀\n주의 몸된 교회' },
+              { ch: 'Am7  Gm7', lyr: '—\n—' },
+              { ch: 'F', lyr: '주 사랑 안에\n모든 지체가' }
             ]
           },
           {
             label: '', num: '5–8', cols: 4, repR: true,
             bars: [
-              { ch: 'Gm7  F/A', lyr: '우리 거할 때 / 하나 될 때' },
-              { ch: 'Gm7  B♭/C  C/B♭', lyr: '주님 나를 사랑 / 예수님의 마음을' },
-              { ch: 'Am7  D7', lyr: '하신 것 같이 / 닮아가며' },
-              { ch: 'Gm7  /F  C', cue: ':||', lyr: '우리도 서로 사랑할 수 있네 / 고통과 즐거움 함께 나누네' }
+              { ch: 'Gm7  F/A', lyr: '우리 거할 때\n하나 될 때' },
+              { ch: 'Gm7  B♭/C  C/B♭', lyr: '주님 나를 사랑\n예수님의 마음을' },
+              { ch: 'Am7  D7', lyr: '하신 것 같이\n닮아가며' },
+              { ch: 'Gm7  /F  C', cue: ':||', lyr: '서로 사랑할 수 있네\n고통·즐거움 함께 나누네' }
             ]
           },
           {
@@ -991,6 +991,76 @@ window.ENGRAVED_SONGS = [
               { ch: 'G/B  Em7', lyr: '하나 되게 하신' },
               { ch: 'Am7  D7', lyr: '성령 안에 함께' },
               { ch: 'G', lyr: '지어져 가네' }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'song-built-capo5',
+    name: '🎸 함께 지어져 가네 (Capo 5 · C→D폼)',
+    title: '함께 지어져 가네 — Capo 5 (C폼 → D폼)',
+    key: 'C→D폼 (원곡 F→G)',
+    meter: '4/4',
+    bpm: '',
+    form: '4 - V - C - 4 - V - C - C - C(키업 D폼) - C - 예수 하나님의 공의 D',
+    note: '겨집 2일차.pdf p7 기준 · Capo 5 (5반음 내림, 끝나고 카포 빼기)',
+    pages: [
+      {
+        systems: [
+          {
+            label: 'V', num: '1–4', cols: 4, repL: true,
+            bars: [
+              { ch: 'C', lyr: '1. 우리는\n2. 우리는' },
+              { ch: 'Dm7', lyr: '하나님의 자녀\n주의 몸된 교회' },
+              { ch: 'Em7  Dm7', lyr: '—\n—' },
+              { ch: 'C', lyr: '주 사랑 안에\n모든 지체가' }
+            ]
+          },
+          {
+            label: '', num: '5–8', cols: 4, repR: true,
+            bars: [
+              { ch: 'Dm7  C/E', lyr: '우리 거할 때\n하나 될 때' },
+              { ch: 'Dm7  F/G  G/F', lyr: '주님 나를 사랑\n예수님의 마음을' },
+              { ch: 'Em7  A7', lyr: '하신 것 같이\n닮아가며' },
+              { ch: 'Dm7  /C  G', cue: ':||', lyr: '서로 사랑할 수 있네\n고통·즐거움 함께 나누네' }
+            ]
+          },
+          {
+            label: 'C (C폼)', num: '9–12', cols: 4, repL: true,
+            bars: [
+              { ch: 'C  CM7', lyr: '하나님 안에서' },
+              { ch: 'FM7', lyr: '우리 서로 이어져' },
+              { ch: 'C/E  Dm7', lyr: '주가 거하실' },
+              { ch: 'G  CM7', lyr: '성전이 되네 (모퉁)' }
+            ]
+          },
+          {
+            label: '', num: '13–16', cols: 4, repR: true,
+            bars: [
+              { ch: 'FM7  F6', lyr: '잇돌 되신 예수와' },
+              { ch: 'C/E  Am7', lyr: '하나 되게 하신' },
+              { ch: 'Dm7  G', lyr: '성령 안에 함께' },
+              { ch: 'C', cue: ':||', lyr: '지어져 가네' }
+            ]
+          },
+          {
+            label: 'C (D폼)', num: '키업!', cols: 4,
+            bars: [
+              { ch: 'D  DM7', cue: 'D폼 키업', lyr: '하나님 안에서' },
+              { ch: 'GM7', lyr: '우리 서로 이어져' },
+              { ch: 'D/F♯  Em7', lyr: '주가 거하실' },
+              { ch: 'A7  DM7', lyr: '성전이 되네 (모퉁)' }
+            ]
+          },
+          {
+            label: '', num: '17–20', cols: 4, finalR: true,
+            bars: [
+              { ch: 'GM7  G6', lyr: '잇돌 되신 예수와' },
+              { ch: 'D/F♯  Bm7', lyr: '하나 되게 하신' },
+              { ch: 'Em7  A7', lyr: '성령 안에 함께' },
+              { ch: 'D', cue: '카포 빼기', lyr: '지어져 가네' }
             ]
           }
         ]
@@ -1168,7 +1238,7 @@ window.renderEngravedSongFull = function (song, overrideForm, overrideNote) {
           ${b.cue ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>` : ''}
         </div>
         ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
-        <div class="eng-lyr">${b.lyr ? esc(b.lyr) : '&nbsp;'}</div>
+        <div class="eng-lyr">${b.lyr ? esc(b.lyr).replace(/\n/g, '<br>') : '&nbsp;'}</div>
       </div>
     `).join('');
     const wrapCls = sys.ending ? 'eng-sys eng-end' : 'eng-sys';
@@ -1233,7 +1303,7 @@ window.renderEngravedSongPage = function (song, pageIndex, overrideForm, overrid
           ${b.cue ? `<span class="eng-cue${/𝄋|𝄌|Fine|D\.S|D\.C|키|ALL|in/.test(b.cue) ? ' gold' : ''}">${esc(b.cue)}</span>` : ''}
         </div>
         ${b.sl ? `<div class="eng-sl">${esc(b.sl)}</div>` : ''}
-        <div class="eng-lyr">${b.lyr ? esc(b.lyr) : '&nbsp;'}</div>
+        <div class="eng-lyr">${b.lyr ? esc(b.lyr).replace(/\n/g, '<br>') : '&nbsp;'}</div>
       </div>
     `).join('');
 
@@ -1306,7 +1376,7 @@ window.ENGRAVED_SETLISTS = [
       { songId: 'hwh-capo3',         form: 'Intro - ||: V(9) - Inter1 - P - C1 - C2 - 1. Inter2 :|| (9마디로) - 2. Inter3 - B1 - B2 - C1\' - C2\' - C2\'\' - C2\'\'\' - Outro', note: '겨집 2일차.pdf 기준 · Capo 3 (G폼)' },
       { songId: 'song-love-more',    form: 'ITR - V - P - C - 1. ITL1 :|| - 2. ITL2 - B - B - C* - C - bis.', note: '겨집 2일차.pdf 기준' },
       { songId: 'song-sing-in-lord', form: '1 - C - 10 - V - C - 4 - V - C - B - C - C - 4 - C2 - C2 (도돌이 X)', note: '겨집 2일차.pdf 기준 (B 뒤 C 두 번)' },
-      { songId: 'song-built',        form: '4 - V - C - 4 - V - C - C - C(키업 G) - C - 예수 하나님의 공의 C', note: '겨집 2일차.pdf 기준' },
+      { songId: 'song-built-capo5',  form: '4 - V - C - 4 - V - C - C - C(키업 D폼) - C - 예수 하나님의 공의 D', note: '겨집 2일차.pdf 기준 · Capo 5 (C폼→D폼, 끝나고 카포 빼기)' },
       { songId: 'song-justice',      form: '4 - V1 - V2 - C - C', note: '겨집 2일차.pdf 기준 (V1-V2-C-C)' }
     ]
   },
