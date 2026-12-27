@@ -51,10 +51,10 @@
       position: relative;
     }
 
-    /* ===== Top Bar ===== */
+    /* ===== Top Bar (Clean & Minimal) ===== */
     .topbar {
       height: var(--topbar-h);
-      background: var(--surface);
+      background: rgba(21, 25, 33, 0.96);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -146,16 +146,19 @@
     .now-playing {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
       overflow: hidden;
-      padding: 4px 10px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
+      padding: 4px 8px;
+      background: transparent;
+      border: 1px solid transparent;
       border-radius: 8px;
       cursor: pointer;
     }
-    .now-playing:hover { border-color: var(--accent); }
+    .now-playing:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--border);
+    }
     .song-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -1004,20 +1007,27 @@
     }
     .shortcut-list strong { color: var(--text); }
 
+    /* ===== Tools Grid inside Menu Drawer ===== */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .tool-grid button {
+      padding: 11px 10px;
+      justify-content: center;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
     @media (max-width: 900px) {
-      .brand span { display: none; }
-      .song-title { max-width: 120px; }
-      .hide-sm { display: none; }
-      .topbar {
-        overflow-x: auto;
-        padding: 0 8px;
-        gap: 6px;
-        scrollbar-width: none;
-      }
-      .topbar::-webkit-scrollbar { display: none; }
-      .now-playing { flex-shrink: 0; }
-      select { max-width: 145px; }
-      .ink-toolbar {
+      .brand { display: none; }
+      .song-title { max-width: 140px; font-size: 13px; }
+      .hide-sm { display: none !important; }
+      .topbar { padding: 0 8px; gap: 6px; }
+      .bottombar { padding: 0 8px; gap: 6px; }
+      .pill { padding: 5px 9px; min-width: 30px; justify-content: center; }
+      .ink-toolbar, .chord-toolbar {
         max-width: calc(100vw - 16px);
         overflow-x: auto;
         border-radius: 14px;
@@ -1028,42 +1038,25 @@
 </head>
 <body>
   <div class="app" id="app">
-    <!-- Top Bar -->
+    <!-- Top Bar (Minimal & Clean) -->
     <header class="topbar">
-      <div class="group">
-        <div class="brand" title="어쿠스틱 기타 라이브 악보 뷰어">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-          <span>어쿠 악보뷰어</span>
-        </div>
-
-        <button class="primary" id="btnFileList" title="다른 악보 파일로 이동">📁 파일</button>
+      <div class="group" style="flex:1;min-width:0;">
         <input type="file" id="fileInput" accept=".pdf,image/*" multiple hidden />
-        <button id="btnOpen" class="hide-sm" title="내 기기에서 PDF 또는 악보 이미지 열기">＋ 열기</button>
-
-        <select id="setlistSelect" class="hide-sm" title="콘티/파일 선택"></select>
-        <button class="icon-only hide-sm" id="btnRenameSetlist" title="현재 파일 이름 바꾸기">✎</button>
-      </div>
-
-      <div class="now-playing" id="nowPlaying" title="클릭해서 현재 페이지 곡 제목 / 키 / 송폼 메모 수정">
-        <span class="song-title" id="curTitle">콘티를 선택하거나 PDF를 열어주세요</span>
-        <span class="badge key" id="curKey" style="display:none;"></span>
-        <span class="badge capo" id="curCapo" style="display:none;"></span>
-        <span class="badge hide-sm" id="curBpm" style="display:none;"></span>
+        <button class="primary" id="btnFileList" title="다른 악보 파일 선택">📁 파일</button>
+        <div class="now-playing" id="nowPlaying" title="클릭해서 현재 페이지 곡 메모 수정">
+          <span class="song-title" id="curTitle">악보 불러오는 중...</span>
+          <span class="badge key" id="curKey" style="display:none;"></span>
+          <span class="badge capo hide-sm" id="curCapo" style="display:none;"></span>
+          <span class="badge hide-sm" id="curBpm" style="display:none;"></span>
+        </div>
       </div>
 
       <div class="group">
-        <button id="btnLayout" title="화면 구성 / 어떤 페이지를 묶어볼지 설정 (L)">구성</button>
-        <button id="btnChord" title="PDF 위에 코드 텍스트 덮어쓰기/수정 (T)">T 코드</button>
-        <button id="btnInk" title="필기 모드 켜기/끄기 (P)">✎ 필기</button>
-        <button id="btnOverview" class="hide-sm" title="전체 페이지 한눈에 보기 (O)">미리보기</button>
-        <button id="btnCapo" title="카포 / 키 변환 계산기 (C)">카포</button>
-        <button id="btnSync" class="hide-sm" title="폰↔노트북 페이지 실시간 연동 (로컬 서버 실행 시)">연동</button>
-        <button id="btnLight" title="무대 밝기 / 야간 반전 (M)">조명</button>
-        <button id="btnFull" title="전체화면 (F)">⛶ 전체화면</button>
+        <select id="setlistSelect" hidden></select>
+        <button id="btnLayout" class="hide-sm" title="화면 구성 / 묶어보기 (L)">구성</button>
+        <button id="btnInkTop" class="hide-sm" title="필기 모드 (P)">✎ 필기</button>
+        <button id="btnFull" title="전체화면 (F)">⛶</button>
+        <button id="btnTools" title="도구 및 설정 열기">⋯ 도구</button>
       </div>
     </header>
 
@@ -1101,23 +1094,40 @@
       <div class="dashboard" id="dashboard"></div>
     </main>
 
-    <!-- Bottom Bar -->
+    <!-- Bottom Bar (Clean & Slim) -->
     <footer class="bottombar">
-      <div class="group">
-        <button id="btnPrevSong" class="hide-sm" title="이전 곡 (Shift + ←)">⏮ 이전 곡</button>
-        <button id="btnPrev" title="이전 페이지 (← / Backspace)">◀ 이전</button>
-      </div>
-
-      <div class="page-pills" id="pagePills"></div>
-
-      <div class="group">
-        <div class="page-counter" id="pageCounter">0 / 0</div>
-        <button id="btnNext" title="다음 페이지 (→ / Space)">다음 ▶</button>
-        <button id="btnNextSong" class="hide-sm" title="다음 곡 (Shift + →)">다음 곡 ⏭</button>
-        <button id="btnSettings" class="icon-only" title="단축키 및 옵션">⚙</button>
-      </div>
+      <button id="btnPrev" class="icon-only" title="이전 페이지 (← / Backspace)" style="min-width:40px;font-size:16px;">‹</button>
+      <div class="page-pills" id="pagePills" style="justify-content:center;"></div>
+      <div class="page-counter" id="pageCounter">0 / 0</div>
+      <button id="btnNext" class="icon-only" title="다음 페이지 (→ / Space)" style="min-width:40px;font-size:16px;">›</button>
     </footer>
   </div>
+
+  <!-- Tools Menu Drawer (Everything secondary lives cleanly here) -->
+  <aside class="drawer" id="toolsDrawer">
+    <h2>
+      <span>⋯ 도구 & 설정</span>
+      <button class="icon-only" data-close="toolsDrawer">✕</button>
+    </h2>
+    <div class="tool-grid">
+      <button id="btnLayoutM">🧩 화면 구성 (L)</button>
+      <button id="btnOverviewM">🗂 미리보기 (O)</button>
+      <button id="btnInk">✎ 필기 모드 (P)</button>
+      <button id="btnChord">T 코드 덮기 (T)</button>
+      <button id="btnCapo">🎸 카포 계산기 (C)</button>
+      <button id="btnLight">💡 무대 조명 (M)</button>
+      <button id="btnPrevSong">⏮ 이전 곡</button>
+      <button id="btnNextSong">⏭ 다음 곡</button>
+      <button id="btnRenameSetlist">✎ 파일명 변경</button>
+      <button id="btnOpen">＋ PDF 열기</button>
+      <button id="btnSync">🔄 폰 연동</button>
+      <button id="btnSettings">⚙ 단축키</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0 10px;" />
+    <div class="group" style="width:100%;">
+      <button id="btnHideBars" style="flex:1;justify-content:center;">상·하단 바 숨기기 (H)</button>
+    </div>
+  </aside>
 
   <!-- File Switcher Drawer -->
   <aside class="drawer" id="fileDrawer" style="left:12px;right:auto;width:340px;">
@@ -1613,7 +1623,7 @@
 
     let chordOverlays = prefs.chordOverlays || {}; // `${setlistId}:${page}` -> [{t,x,y,s?,c?,bg?}]
     let chordMode = false;
-    let showChords = prefs.showChords !== false;
+    let showChords = prefs.showChords === true; // default OFF so raw PDF stays crystal clean; toggle via T 코드
     let selectedChordRef = null; // { key, idx, el }
     let currentPage = 1; // 1-indexed
     let viewMode = prefs.viewMode || (window.innerWidth <= 820 ? 1 : 2); // phone defaults to 1-up
@@ -1622,7 +1632,7 @@
     let inverted = !!prefs.inverted;
     let sepiaOn = !!prefs.sepiaOn;
     let skipBlank = prefs.skipBlank !== false;
-    let showBanner = prefs.showBanner !== false;
+    let showBanner = prefs.showBanner === true; // default hidden for clean sheet view
     let wheelTurn = prefs.wheelTurn !== false;
     let wheelLock = false;
     let thumbRenderedFor = null;
@@ -1979,6 +1989,7 @@
       $('chkShowBanner').checked = showBanner;
       $('chkWheelTurn').checked = wheelTurn;
       $('btnInk').classList.toggle('active', inkMode);
+      if ($('btnInkTop')) $('btnInkTop').classList.toggle('active', inkMode);
       appEl.classList.toggle('ink-mode', inkMode);
       $('inkToolbar').classList.toggle('open', inkMode);
       $('btnChord').classList.toggle('active', chordMode);
@@ -2340,8 +2351,7 @@
         btn.className = 'pill';
         if (visible.has(p)) btn.classList.add('current');
         if (meta.blank) btn.classList.add('blank');
-        const shortName = (meta.title || `${p}p`).replace(/\s*\(\d+\/\d+\)/, '').slice(0, 10);
-        btn.textContent = meta.blank ? `${p} (빈쪽)` : `${p}. ${shortName}`;
+        btn.textContent = meta.blank ? `${p}*` : `${p}`;
         btn.title = `${p}p: ${meta.title || ''}${meta.key ? ` [${meta.key}]` : ''}`;
         btn.addEventListener('click', () => goToPage(p));
         pagePills.appendChild(btn);
@@ -2871,6 +2881,15 @@
       showToast('파일 이름을 변경했습니다');
     });
 
+    $('btnTools').addEventListener('click', () => openDrawer('toolsDrawer'));
+    $('btnLayoutM').addEventListener('click', () => openDrawer('layoutDrawer'));
+    $('btnOverviewM').addEventListener('click', () => { $('toolsDrawer').classList.remove('open'); openOverview(); });
+    $('btnHideBars').addEventListener('click', () => {
+      $('toolsDrawer').classList.remove('open');
+      appEl.classList.toggle('chrome-hidden');
+      showToast('메뉴 숨김 (H 키 또는 상단 중앙 탭으로 복구)');
+    });
+    if ($('btnInkTop')) $('btnInkTop').addEventListener('click', () => { chordMode = false; toggleInkMode(); });
     $('btnMode1').addEventListener('click', () => { delete customGroups[activeSetlistId]; viewMode = 1; savePrefs(); renderAll(); });
     $('btnMode2').addEventListener('click', () => { delete customGroups[activeSetlistId]; viewMode = 2; savePrefs(); renderAll(); });
     $('btnMode3').addEventListener('click', () => { delete customGroups[activeSetlistId]; viewMode = 3; savePrefs(); renderAll(); });
@@ -3012,7 +3031,6 @@
       savePrefs();
       showToast('현재 화면 필기를 지웠습니다');
     });
-    $('btnOverview').addEventListener('click', openOverview);
     $('btnCloseOverview').addEventListener('click', () => overviewOverlay.classList.remove('open'));
     $('btnCapo').addEventListener('click', () => openDrawer('capoDrawer'));
     $('btnLight').addEventListener('click', () => openDrawer('lightDrawer'));
