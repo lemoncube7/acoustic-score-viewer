@@ -2476,9 +2476,24 @@
         detectBlankPages(id);
         return true;
       } catch (err) {
-        console.error(err);
-        showToast(`내장 PDF 로드 실패: ${err.message}`);
-        return false;
+        console.warn('PDF worker load failed, retrying without worker:', err);
+        try {
+          const pdfDoc = await pdfjsLib.getDocument({ data: bytes.slice(), disableWorker: true }).promise;
+          loadedDocs.set(id, {
+            name: emb.name,
+            type: 'pdf',
+            pdfDoc,
+            pageCount: pdfDoc.numPages,
+            blankPages: new Set(),
+            renderCache: new Map()
+          });
+          detectBlankPages(id);
+          return true;
+        } catch (err2) {
+          console.error(err2);
+          showToast(`PDF 로드 실패: ${err2.message || err.message}`);
+          return false;
+        }
       }
     }
 
@@ -2988,7 +3003,14 @@
         $('tapNext').style.display = 'none';
         pagesWrap.classList.remove('mode-2', 'mode-3');
         pagesWrap.classList.add('mode-1');
-        slot0.innerHTML = `<iframe class="pdf-fallback-frame" src="${doc.blobUrl}"></iframe>`;
+        Array.from(slot0.children).forEach(ch => { if (ch !== slotTag0) ch.remove(); });
+        slot0.style.display = 'flex';
+        slot1.style.display = 'none';
+        slot2.style.display = 'none';
+        const frame = document.createElement('iframe');
+        frame.className = 'pdf-fallback-frame';
+        frame.src = doc.blobUrl;
+        slot0.appendChild(frame);
         renderHeaderMeta();
         renderPills();
         return;
@@ -4099,11 +4121,16 @@
       }, 150);
     });
 
-    // Boot — 업로드하신 콘티 1 PDF를 바로 열기
+    // Boot — UI를 즉시 표시한 뒤 기본 PDF 로드 (느린 네트워크/file:// CORS에도 안전하게)
     (async () => {
       rebuildSelect();
       initCapoUI();
-      await ensureEmbeddedLoaded(activeSetlistId);
+      curTitle.textContent = '기본 PDF 악보 불러오는 중...';
+      const ok = await ensureEmbeddedLoaded(activeSetlistId);
+      if (!ok) {
+        curTitle.textContent = '기본 PDF 로딩 실패 (📁 파일에서 코드보 선택 가능)';
+        showToast('원본 PDF를 불러오지 못했습니다. 새로고침(Ctrl+Shift+R) 또는 📁 파일에서 코드보를 열어보세요.');
+      }
       currentPage = firstNonBlankPage(1);
       rebuildSelect();
       renderAll();
