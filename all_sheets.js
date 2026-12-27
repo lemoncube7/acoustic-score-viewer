@@ -131,8 +131,8 @@ window.ENGRAVED_SONGS = [
           {
             label: '', num: '31–34', cols: 4, repR: true,
             bars: [
-              { ch: 'G', lyr: '다시 주를 / 오직 주만' },
-              { ch: 'G', lyr: '닮아가도 / 나타내도' },
+              { ch: 'G', lyr: '다시 주를\n오직 주만' },
+              { ch: 'G', lyr: '닮아가도\n나타내도' },
               { ch: 'F', lyr: '록' },
               { ch: 'F', cue: ':||', lyr: '—' }
             ]
@@ -156,19 +156,19 @@ window.ENGRAVED_SONGS = [
           {
             label: 'V', num: '1–4', cols: 4,
             bars: [
-              { ch: 'D', lyr: '1. 예수 / 2. 예수' },
-              { ch: 'A', lyr: '하나님의 공의 / 하나님의 사랑' },
-              { ch: 'Bm  D/A', lyr: '주 독생자 / 주 은혜와' },
-              { ch: 'G  D', lyr: '그의 나라 / 말씀으로' }
+              { ch: 'D', lyr: '1. 예수\n2. 예수' },
+              { ch: 'A', lyr: '하나님의 공의\n하나님의 사랑' },
+              { ch: 'Bm  D/A', lyr: '주 독생자\n주 은혜와' },
+              { ch: 'G  D', lyr: '그의 나라\n말씀으로' }
             ]
           },
           {
             label: '', num: '5–8', cols: 4,
             bars: [
-              { ch: 'Em7', lyr: '임하시네 / 나타났네' },
-              { ch: 'G/A  A  Bm', lyr: '예수 / 예수' },
-              { ch: 'D/A', lyr: '제물이 되신 / 거룩한' },
-              { ch: 'G  D  Em', lyr: '주 / 하나님' }
+              { ch: 'Em7', lyr: '임하시네\n나타났네' },
+              { ch: 'G/A  A  Bm', lyr: '예수\n예수' },
+              { ch: 'D/A', lyr: '제물이 되신\n거룩한' },
+              { ch: 'G  D  Em', lyr: '주\n하나님' }
             ]
           },
           {
@@ -262,7 +262,7 @@ window.ENGRAVED_SONGS = [
           {
             label: 'P.C', num: '17–24', cols: 4,
             bars: [
-              { ch: 'Bm7  F♯', lyr: '힘겨웠던 내 삶 / 버려졌던 내 영' },
+              { ch: 'Bm7  F♯', lyr: '힘겨웠던 내 삶\n버려졌던 내 영' },
               { ch: 'D/A  E', lyr: '내 주께 다 맡기리 (내 주는)' },
               { ch: 'Em7  D', lyr: '날 일으켜 세우사' },
               { ch: 'C  A7(sus4)', lyr: '주의 영광 드러내시네' }
@@ -324,7 +324,7 @@ window.ENGRAVED_SONGS = [
           {
             label: '', num: '49–56', cols: 4,
             bars: [
-              { ch: 'Bm7  F♯', lyr: '힘겨웠던 내 삶 / 버려졌던 내 영' },
+              { ch: 'Bm7  F♯', lyr: '힘겨웠던 내 삶\n버려졌던 내 영' },
               { ch: 'D/A  E', lyr: '내 주께 다 맡기리 (내 주는)' },
               { ch: 'Em7  D', lyr: '날 일으켜 세우사' },
               { ch: 'C  A7(sus4)', lyr: '주의 영광 드러내시네' }
@@ -469,18 +469,18 @@ window.ENGRAVED_SONGS = [
           {
             label: 'Verse', num: '5–8', cols: 4, repL: true, segno: true,
             bars: [
-              { ch: 'C', cue: '𝄋', lyr: '자비 춤추게 하네 / 영광 외치게 하네' },
-              { ch: 'C', lyr: '—' },
-              { ch: 'Am7', lyr: '모든 것 다 해 찬양해 / 온 땅에서 주 높이며' },
-              { ch: 'Am7', lyr: '춤을 / 주의' }
+              { ch: 'C', cue: '𝄋', lyr: '1. 자비 춤추게 하네\n2. 영광 외치게 하네' },
+              { ch: 'C', lyr: '—\n—' },
+              { ch: 'Am7', lyr: '모든 것 다 해 찬양해\n온 땅에서 주 높이며' },
+              { ch: 'Am7', lyr: '춤을\n주의' }
             ]
           },
           {
             label: '', num: '9–12', cols: 4, repR: true,
             bars: [
-              { ch: 'F', lyr: '추며 / 영광' },
-              { ch: 'F', lyr: '자비 / 소리쳐' },
-              { ch: 'C', lyr: '감사해 / 찬양해' },
+              { ch: 'F', lyr: '추며\n영광' },
+              { ch: 'F', lyr: '자비\n소리쳐' },
+              { ch: 'C', lyr: '감사해\n찬양해' },
               { ch: 'C', cue: '1. :|| / 2. 넘쳐', lyr: '—' }
             ]
           },
