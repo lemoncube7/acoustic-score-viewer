@@ -451,12 +451,12 @@
       margin: 0 2px;
     }
 
-    /* ===== HTML Chord Sheet Page (Capo 3 Chart) ===== */
+    /* ===== Engraved Capo 3 Chord Sheet (inside viewer) ===== */
     .chord-page {
       width: 100%;
       max-width: 820px;
       height: 100%;
-      max-height: calc(100vh - var(--topbar-h) - var(--bottombar-h) - 48px);
+      max-height: calc(100dvh - var(--topbar-h) - var(--bottombar-h) - 34px);
       overflow-y: auto;
       background: #ffffff;
       color: #111827;
@@ -465,7 +465,7 @@
       filter: brightness(var(--brightness)) invert(var(--invert)) sepia(var(--sepia));
       transition: filter 0.15s ease;
     }
-    .chord-page-head {
+    .eng-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
@@ -475,74 +475,104 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .chord-page-head h3 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 900;
-    }
-    .chord-page-head .cp-badge {
+    .eng-head h3 { margin: 0; font-size: 19px; font-weight: 900; }
+    .eng-badge {
       background: #fef3c7;
       color: #92400e;
-      border: 1.5px solid #f59e0b;
-      border-radius: 99px;
-      padding: 1px 8px;
-      font-size: 11.5px;
+      border: 1.5px solid #b45309;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 11px;
       font-weight: 800;
     }
-    .cp-sec { margin-bottom: 9px; }
-    .cp-sec-head {
-      display: flex;
-      align-items: center;
+    .eng-sys {
+      display: grid;
+      grid-template-columns: 46px 1fr;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 7px;
+      align-items: stretch;
     }
-    .cp-box {
+    .eng-lbl {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 3px;
+      gap: 2px;
+    }
+    .eng-mark {
       border: 1.8px solid #111827;
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 12px;
-      font-weight: 900;
-      background: #f3f4f6;
-    }
-    .cp-cue {
+      border-radius: 3px;
+      padding: 1px 4px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 900;
+      min-width: 38px;
+      text-align: center;
+      background: #f9fafb;
+    }
+    .eng-num { font-size: 8.5px; color: #6b7280; font-weight: 700; }
+    .eng-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1.3px solid #111827;
+      border-bottom: 1.3px solid #111827;
+      border-left: 2px solid #111827;
+      border-right: 2px solid #111827;
+    }
+    .eng-bar {
+      border-right: 1px solid #111827;
+      padding: 3px 5px 4px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .eng-bar:last-child { border-right: none; }
+    .eng-ch {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .eng-ch sup { font-size: 9px; font-weight: 800; }
+    .eng-cue {
+      font-size: 8.5px;
+      font-weight: 800;
       color: #991b1b;
       background: #fee2e2;
-      border-radius: 3px;
-      padding: 1px 5px;
+      border: 1px solid #fca5a5;
+      border-radius: 2px;
+      padding: 0 3px;
+      line-height: 1.25;
     }
-    .cp-line {
-      background: #f9fafb;
-      border-left: 3px solid #f59e0b;
-      padding: 3px 7px;
-      margin-bottom: 4px;
-      border-radius: 0 4px 4px 0;
+    .eng-cue.gold {
+      color: #92400e;
+      background: #fef3c7;
+      border-color: #f59e0b;
     }
-    .cp-chords {
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 13px;
-      font-weight: 800;
-      color: #b45309;
-      white-space: pre-wrap;
-    }
-    .cp-lyrics {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #1f2937;
-    }
-    .cp-map {
+    .eng-sl { font-size: 9px; color: #9ca3af; letter-spacing: 3px; font-weight: 700; line-height: 1; }
+    .eng-lyr { font-size: 10.5px; font-weight: 700; color: #1f2937; line-height: 1.2; letter-spacing: -0.02em; }
+    .eng-foot {
       margin-top: 8px;
-      padding: 6px 8px;
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      border-radius: 6px;
-      font-size: 11px;
+      padding-top: 6px;
+      border-top: 1px dashed #d1d5db;
+      font-size: 10px;
       font-weight: 700;
-      color: #78350f;
+      color: #4b5563;
       display: flex;
+      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 4px 10px;
+      gap: 4px;
+    }
+    @media (max-width: 640px) {
+      .eng-sys { grid-template-columns: 1fr; gap: 2px; }
+      .eng-lbl { flex-direction: row; padding-top: 0; }
+      .eng-ch { font-size: 11.5px; }
+      .eng-lyr { font-size: 9.5px; }
+      .eng-sl { display: none; }
     }
 
     .group-chips {
@@ -1462,60 +1492,179 @@
     const CHORD_CHART_HTML = {
       'hwh-capo3': [
         `<div class="chord-page">
-          <div class="chord-page-head">
+          <div class="eng-head">
             <h3>화해를 전하리 (1/2)</h3>
-            <span class="cp-badge">CAPO 3 · G폼 (원곡 B♭, ♩=150)</span>
+            <span class="eng-badge">CAPO 3 · G폼 · 원곡 B♭ (♩=150)</span>
           </div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Intro</span><span class="cp-cue">어쿠, 베이스만</span></div>
-            <div class="cp-line"><div class="cp-chords">| G       | %       | G/B  C  | Dsus4   | G       | %       | G/B  C  | Dsus4   |</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">V</span></div>
-            <div class="cp-line"><div class="cp-chords">| G             | %             | %             | G/B  C  Dsus4 |</div><div class="cp-lyrics">우리가 세상에 화해를 전하리</div></div>
-            <div class="cp-line"><div class="cp-chords">| G             | %             | %             | G/B  C  Dsus4 |</div><div class="cp-lyrics">주가 우리 계명하신 것처럼</div></div>
-            <div class="cp-line"><div class="cp-chords">| Em7           | %             | C             | %             |</div><div class="cp-lyrics">그가 이뤄내신 평화를 외치리</div></div>
-            <div class="cp-line"><div class="cp-chords">| G/B  C        | Dsus4         | Am7           | C [BREAK]     |</div><div class="cp-lyrics">우릴 부르신 그의 뜻 따르리</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Inter 1</span></div>
-            <div class="cp-line"><div class="cp-chords">| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">P</span><span class="cp-cue">1st: BREAK / 2nd: KEEP CRESC.</span></div>
-            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | Am7  G/B | C       | %       |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (선을)</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | F             | Dsus4         |</div><div class="cp-lyrics">이뤄 다 함께 서로 사랑을 행하자 (사랑과 진실)</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C1</span><span class="cp-cue">2nd에만 이 섹션</span></div>
-            <div class="cp-line"><div class="cp-chords">| G       | %       | C       | Em7     | D       |</div><div class="cp-lyrics">이 서로 마주하는 그 날에</div></div>
-            <div class="cp-line"><div class="cp-chords">| G       | %       | C       | F  Em   | D       |</div><div class="cp-lyrics">공의와 평화가 이제야 입을 맞추네</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2</span></div>
-            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D  B/D# | Em7     |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C [HOLD→] | Dsus4 [in→] |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Inter 2</span><span class="cp-cue">1. 반복 → 9마디로</span></div>
-            <div class="cp-line"><div class="cp-chords">| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |</div></div></div>
-          <div class="cp-map"><span>변환:</span><span>B♭→G</span><span>B♭/D→G/B</span><span>E♭→C</span><span>F→D</span><span>Fsus4→Dsus4</span><span>Gm7→Em7</span><span>Cm7→Am7</span><span>A♭→F</span><span>D/F♯→B/D♯</span></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">Intro</span><span class="eng-num">1–8</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G · G/B C</span><span>Dsus4</span></div><div class="eng-sl">/ /</div><div class="eng-lyr" style="color:#6b7280;">어쿠, 베이스만</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">V</span><span class="eng-num">9–16</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리가 세상에</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B C</span><span>Dsus4</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">화해를 전하리</div></div>
+              <div class="eng-bar"><div class="eng-ch">G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주가 우리 계명</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B C</span><span>Dsus4</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">하신 것처럼</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">17–22</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">그가 이뤄내신</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">평화를 외치리</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B C</span><span>Dsus4</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">우릴 부르신</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup> C</span><span class="eng-cue">BREAK</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">그의 뜻 따르리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">Inter1</span><span class="eng-num">23–26</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">우리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">P</span><span class="eng-num">27–30</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup></span><span>G/B</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">함께 이어져</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">그의 성전으로</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup></span><span>G/B</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">자라자</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">선을</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">31–34</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup></span><span>G/B</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">이뤄 다 함께</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">서로</div></div>
+              <div class="eng-bar"><div class="eng-ch">F</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">사랑을 행하자</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Dsus4</span><span class="eng-cue">1st BRK</span></div><div class="eng-sl">2nd CRESC.</div><div class="eng-lyr">사랑과 진실</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">C1</span><span class="eng-num">35–38</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>G</span><span class="eng-cue gold">2nd 섹션</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">이 서로 마</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주하는 그 날에</div></div>
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">D</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">39–42</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">공의와 평화가</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">이제야 입을</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>F</span><span>Em</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">맞추네</div></div>
+              <div class="eng-bar"><div class="eng-ch">D</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">C2</span><span class="eng-num">43–46</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리가 바라던</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">그 나라 이 땅에</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>D</span><span>B/D♯</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">임하게</div></div>
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">한</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">47–50</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Am<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">몸 이루신</div></div>
+              <div class="eng-bar"><div class="eng-ch">G/B</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주 따라</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>C</span><span class="eng-cue">HOLD→</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리 모두</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Dsus4</span><span class="eng-cue gold">in→</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">화해를 이루리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">Inter2</span><span class="eng-num">51–54</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>1. G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Dsus4</span><span class="eng-cue gold">9마디로</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+            </div></div>
+          <div class="eng-foot"><span>변환: B♭→G · B♭/D→G/B · E♭→C · F→D · Fsus4→Dsus4 · Gm7→Em7 · Cm7→Am7 · A♭→F · D/F♯→B/D♯</span><span>1/2</span></div>
         </div>`,
         `<div class="chord-page">
-          <div class="chord-page-head">
+          <div class="eng-head">
             <h3>화해를 전하리 (2/2)</h3>
-            <span class="cp-badge">B1 ~ Outro · CAPO 3 · G폼</span>
+            <span class="eng-badge">B1 ~ Outro · CAPO 3 · G폼</span>
           </div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Inter 3</span><span class="cp-cue">2.</span></div>
-            <div class="cp-line"><div class="cp-chords">| G       | %       | G/B  C  | Dsus4   | G       | %       | G/B  C  | D       |</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">B1</span><span class="cp-cue">피아노, 신디, 어쿠만</span></div>
-            <div class="cp-line"><div class="cp-chords">| Am7     | G/B     | C       | %       |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (우리)</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7     | G/B     | C [ALL in→] | %   |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (우리)</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">B2</span></div>
-            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | Am7  G/B | C       | %       |</div><div class="cp-lyrics">함께 이어져 그의 성전으로 자라자 (선을)</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7  G/B | C       | %       | F             | Dsus4         |</div><div class="cp-lyrics">이뤄 다 함께 서로 사랑을 행하자 (사랑과 진실)</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C1'</span><span class="cp-cue">BREAK 어쿠만</span></div>
-            <div class="cp-line"><div class="cp-chords">| G [BREAK] | [어쿠만] C | Em7   | D       |</div><div class="cp-lyrics">이 서로 마주하는 그 날에</div></div>
-            <div class="cp-line"><div class="cp-chords">| G       | %       | C [섹션→] | F  Em | D       |</div><div class="cp-lyrics">공의와 평화가 이제야 입을 맞추네</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2'</span><span class="cp-cue">서서히 고조</span></div>
-            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D  B/D# | Em7     |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C       | Dsus4   |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2''</span><span class="cp-cue">8비트로 달리기</span></div>
-            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D  B/D# | Em7     |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C       | Dsus4   |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">C2'''</span><span class="cp-cue">섹션→</span></div>
-            <div class="cp-line"><div class="cp-chords">| Em7           | %       | C       | D [섹션→] B/D# | Em7 |</div><div class="cp-lyrics">우리가 바라던 그 나라 이 땅에 임하게 한</div></div>
-            <div class="cp-line"><div class="cp-chords">| Am7           | G/B     | C       | Dsus4   |</div><div class="cp-lyrics">몸 이루신 주 따라 우리 모두 화해를 이루리</div></div></div>
-          <div class="cp-sec"><div class="cp-sec-head"><span class="cp-box">Outro</span></div>
-            <div class="cp-line"><div class="cp-chords">| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |
-| G/B  C  | Dsus4   | %       | G/B  C  | Dsus4   | %       |</div></div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">Inter3</span><span class="eng-num">55–62</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">2. G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B C</span><span>Dsus4</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B C</span><span>D</span></div><div class="eng-sl">/ /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">우리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">B1</span><span class="eng-num">63–70</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup></span><span class="eng-cue gold">건반·어쿠</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">함께 이어져</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">성전으로 자라자</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup></span><span>G/B</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">함께 이어져</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>C</span><span class="eng-cue gold">ALL in→</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">성전으로 자라자</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">B2</span><span class="eng-num">71–78</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup></span><span>G/B</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">함께 이어져</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">성전으로 자라자</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Am<sup>7</sup> G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">이뤄 다 함께</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>F</span><span>Dsus4</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">사랑을 행하자</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">C1'</span><span class="eng-num">79–86</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>G</span><span class="eng-cue">BREAK 어쿠</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">이 서로 마</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주하는 그 날에</div></div>
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">D</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">83–86</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">G</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">공의와 평화가</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>C</span><span class="eng-cue gold">섹션→</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">이제야 입을</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>F</span><span>Em</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">맞추네</div></div>
+              <div class="eng-bar"><div class="eng-ch">D</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">C2'</span><span class="eng-num">87–94</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>Em<sup>7</sup></span><span class="eng-cue gold">서서히 고조</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리가 바라던</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">그 나라 이 땅에</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>D</span><span>B/D♯</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">임하게</div></div>
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">한</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">91–94</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Am<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">몸 이루신</div></div>
+              <div class="eng-bar"><div class="eng-ch">G/B</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주 따라</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리 모두</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">화해를 이루리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">C2''</span><span class="eng-num">95–102</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>Em<sup>7</sup></span><span class="eng-cue gold">8비트 달리기</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리가 바라던</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">그 나라 이 땅에</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>D</span><span>B/D♯</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">임하게</div></div>
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">한</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">99–102</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Am<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">몸 이루신</div></div>
+              <div class="eng-bar"><div class="eng-ch">G/B</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주 따라</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리 모두</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">화해를 이루리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">C2'''</span><span class="eng-num">103–110</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리가 바라던</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>C</span><span class="eng-cue gold">섹션→</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">그 나라 이 땅에</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>D</span><span>B/D♯</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">임하게</div></div>
+              <div class="eng-bar"><div class="eng-ch">Em<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr" style="text-align:right;color:#6b7280;">한</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-num">107–110</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch">Am<sup>7</sup></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">몸 이루신</div></div>
+              <div class="eng-bar"><div class="eng-ch">G/B</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">주 따라</div></div>
+              <div class="eng-bar"><div class="eng-ch">C</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">우리 모두</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">화해를 이루리</div></div>
+            </div></div>
+          <div class="eng-sys"><div class="eng-lbl"><span class="eng-mark">Outro</span><span class="eng-num">111–118</span></div>
+            <div class="eng-bars">
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch">Dsus4</div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>G/B</span><span>C</span></div><div class="eng-sl">/ /</div><div class="eng-lyr">&nbsp;</div></div>
+              <div class="eng-bar"><div class="eng-ch"><span>Dsus4</span><span class="eng-cue gold">×2 반복</span></div><div class="eng-sl">/ / / /</div><div class="eng-lyr">&nbsp;</div></div>
+            </div></div>
+          <div class="eng-foot"><span>Tip: 페스티벌.pdf 버전은 C2'에서 마무리</span><span>2/2</span></div>
         </div>`
       ]
     };
