@@ -1580,20 +1580,8 @@
         ]
       },
       {
-        id: 'day1',
-        name: '겨집 1일차.pdf',
-        pages: [
-          { page: 1, title: '날 찾으신 주의 은혜 (1/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '8 - V - P.C - C - 4 - V - P.C - C - 1 - P.C2 - C2 - Tag', memo: '4분 40초' },
-          { page: 2, title: '날 찾으신 주의 은혜 (2/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: 'P.C2 - C2 - Tag', memo: '' },
-          { page: 3, title: '나는 주의 친구', key: 'C', bpm: '132', capo: '오픈 / 5(G)', form: '8 - V - C - 2 - V - C - 8 - B - B - C - 넘쳐흐르는', memo: '4분 40초' },
-          { page: 4, title: '춤추는 세대', key: 'C', bpm: '', capo: '오픈 / 5(G)', form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', memo: '' },
-          { page: 5, title: '사랑한다 말하시네', key: 'A', bpm: '62', capo: '오픈 / 2(G)', form: '5 - V - C - 1 - V - V - C - C - 1 - B - C - C', memo: '' },
-          { page: 6, title: '그리스도 안에서', key: 'A', bpm: '66', capo: '오픈 / 2(G)', form: 'C - 5 - V - C - C - 1 - B - C - C', memo: 'In Christ' }
-        ]
-      },
-      {
         id: 'day1_1',
-        name: '겨집 1일차 (1).pdf',
+        name: '겨집 1일차.pdf',
         pages: [
           { page: 1, title: '날 찾으신 주의 은혜 (1/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '8 - V - P.C - C - 4 - V - P.C - C - 1 - P.C2 - C2 - Tag', memo: '4분 40초' },
           { page: 2, title: '날 찾으신 주의 은혜 (2/2)', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: 'P.C2 - C2 - Tag', memo: '' },
@@ -1741,8 +1729,7 @@
 
     const PRESET_GROUP_SUGGESTIONS = {
       start:    [{ label: '1-2, 3', val: '1-2, 3' }, { label: '1, 2, 3 (한쪽씩)', val: '1, 2, 3' }],
-      day1:     [{ label: '날찾으신(1-2), 3-4, 5-6', val: '1-2, 3-4, 5-6' }, { label: '1-2, 3, 4, 5, 6', val: '1-2, 3, 4, 5, 6' }],
-      day1_1:   [{ label: '날찾으신(1-2), 3-4, 5-6', val: '1-2, 3-4, 5-6' }],
+      day1_1:   [{ label: '날찾으신(1-2), 3-4, 5-6', val: '1-2, 3-4, 5-6' }, { label: '1-2, 3, 4, 5, 6', val: '1-2, 3, 4, 5, 6' }],
       day2:     [{ label: '화해(1-2-3), 우주더(4-5), 6, 7-8', val: '1-2-3, 4-5, 6, 7-8' }, { label: '화해(1-2), 화해(3), 4-5, 6, 7-8', val: '1-2, 3, 4-5, 6, 7-8' }],
       day3:     [{ label: '성령(1), 우주더(2-3), 4, 5-6', val: '1, 2-3, 4, 5-6' }, { label: '1-2, 3-4, 5-6', val: '1-2, 3-4, 5-6' }],
       festival: [{ label: '화해(2-3), 4-5, 우주더(6-7), 8', val: '2-3, 4-5, 6-7, 8' }],
@@ -3645,6 +3632,9 @@
     function loadLastView() {
       try {
         const v = JSON.parse(localStorage.getItem(LAST_VIEW_KEY) || 'null');
+        // 1일차 구버전을 보던 기기는 새 버전으로 이어서 연다
+        const moved = { 'day1': 'day1_1', 'bundle-day1': 'bundle-day1-1' };
+        if (v && moved[v.id]) v.id = moved[v.id];
         return v && getPreset(v.id) ? v : null;
       } catch { return null; }
     }

@@ -422,7 +422,7 @@ window.ENGRAVED_SONGS = [
       {"c":[[1,"D"]],"fin":1}
     ]}
   ]},
-  {"id":"song-friend","name":"나는 주의 친구 (C)","title":"나는 주의 친구","key":"C","meter":"4/4","bpm":"132","form":"8 - V - C - 2 - V - C - 8 - B - B - C - 넘쳐흐르는 (4분 40초)","note":"겨집 1일차.pdf p3 / 페스티벌 p4","beats":4,"split":0,"rows":[
+  {"id":"song-friend","name":"나는 주의 친구 (C)","title":"나는 주의 친구","key":"C","meter":"4/4","bpm":"132","form":"8 - V - C - 2 - V' - C - 8 - B - B - C - 2 - 넘쳐흐르는 (4분 40초)","note":"겨집 1일차.pdf p3 / 페스티벌 p4","beats":4,"split":0,"rows":[
     {"label":"Intro","num":1,"bars":[
       {"c":[[1,"C"]],"rl":1},
       {},
@@ -554,7 +554,7 @@ window.ENGRAVED_SONGS = [
       {"c":[[1,"C"]],"cue":"Fine","fin":1}
     ]}
   ]},
-  {"id":"song-love-me","name":"사랑한다 말하시네 (A)","title":"사랑한다 말하시네","key":"A","meter":"4/4","bpm":"62","form":"5 - V - C - 1 - V - V - C - C - 1 - B - C - C","note":"겨집 1일차.pdf p5 (작사/작곡 이오늘)","beats":4,"split":0,"rows":[
+  {"id":"song-love-me","name":"사랑한다 말하시네 (A)","title":"사랑한다 말하시네","key":"A","meter":"4/4","bpm":"62","form":"5 - V - C - 1 - V - C - C - 1 - B - C - C","note":"겨집 1일차.pdf p5 (작사/작곡 이오늘)","beats":4,"split":0,"rows":[
     {"label":"Intro","num":1,"bars":[
       {"c":[[1,"A"],[3,"A7/G"]]},
       {"c":[[1,"D/F♯"],[3,"Dm/F"]]},
@@ -600,7 +600,7 @@ window.ENGRAVED_SONGS = [
       {"c":[[1,"D/E"],[3,"E7"]],"cue":"D.S. al Fine","fin":1,"l":[[[4.5,"이"],[4.75,"제"]]]}
     ]}
   ]},
-  {"id":"song-in-christ","name":"그리스도 안에서 (A)","title":"그리스도 안에서 (In Christ)","key":"A","meter":"4/4","bpm":"66","form":"C - 5 - V - C - C - 1 - B - C - C  (1일차(1): C-B-C-C)","note":"겨집 1일차.pdf p6 (장호연)","beats":4,"split":0,"rows":[
+  {"id":"song-in-christ","name":"그리스도 안에서 (A)","title":"그리스도 안에서 (In Christ)","key":"A","meter":"4/4","bpm":"66","form":"C - B - C - C","note":"겨집 1일차.pdf p6 (장호연)","beats":4,"split":0,"rows":[
     {"label":"V","num":1,"bars":[
       {"c":[[1,"A"]],"l":[[[1,"창"],[2,"세"],[2.5,"전"],[2.75,"에"],[4.5,"그"],[4.75,"리"]]]},
       {"c":[[1,"E"]],"l":[[[1,"스"],[1.5,"도"],[1.75,"안"],[2.25,"에"],[2.75,"서"],[4.5,"사"],[4.75,"랑"]]]},
@@ -1407,25 +1407,14 @@ window.ENGRAVED_SETLISTS = [
     ]
   },
   {
-    id: 'bundle-day1',
+    id: 'bundle-day1-1',
     name: '겨집 1일차 (코드보)',
     items: [
       { songId: 'song-found',     form: '8 - V - P.C - C - 4 - V - P.C - C - 1 - P.C2 - C2 - Tag (4분 40초)', note: '겨집 1일차.pdf 기준' },
-      { songId: 'song-friend',    form: '8 - V - C - 2 - V - C - 8 - B - B - C - 넘쳐흐르는 (4분 40초)', note: '겨집 1일차.pdf 기준' },
+      { songId: 'song-friend',    form: '8 - V - C - 2 - V\' - C - 8 - B - B - C - 2 - 넘쳐흐르는 (4분 40초)', note: '겨집 1일차.pdf 기준 (V\', 2 - 넘쳐흐르는)' },
       { songId: 'song-dancing',   form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', note: '겨집 1일차.pdf 기준' },
-      { songId: 'song-love-me',   form: '5 - V - C - 1 - V - V - C - C - 1 - B - C - C', note: '겨집 1일차.pdf 기준 (V 두 번)' },
-      { songId: 'song-in-christ', form: 'C - 5 - V - C - C - 1 - B - C - C', note: '겨집 1일차.pdf 기준 (C-5-V-C-C-1-B-C-C)' }
-    ]
-  },
-  {
-    id: 'bundle-day1-1',
-    name: '겨집 1일차 (1) (코드보)',
-    items: [
-      { songId: 'song-found',     form: '8 - V - P.C - C - 4 - V - P.C - C - 1 - P.C2 - C2 - Tag (4분 40초)', note: '겨집 1일차 (1).pdf 기준' },
-      { songId: 'song-friend',    form: '8 - V - C - 2 - V\' - C - 8 - B - B - C - 2 - 넘쳐흐르는 (4분 40초)', note: '겨집 1일차 (1).pdf 기준 (V\', 2 - 넘쳐흐르는)' },
-      { songId: 'song-dancing',   form: 'P.C - P.C - C - 8 - V - P.C - P.C - C - C', note: '겨집 1일차 (1).pdf 기준' },
-      { songId: 'song-love-me',   form: '5 - V - C - 1 - V - C - C - 1 - B - C - C', note: '겨집 1일차 (1).pdf 기준 (V 한 번)' },
-      { songId: 'song-in-christ', form: 'C - B - C - C', note: '겨집 1일차 (1).pdf 기준 (C-B-C-C)' }
+      { songId: 'song-love-me',   form: '5 - V - C - 1 - V - C - C - 1 - B - C - C', note: '겨집 1일차.pdf 기준 (V 한 번)' },
+      { songId: 'song-in-christ', form: 'C - B - C - C', note: '겨집 1일차.pdf 기준 (C-B-C-C)' }
     ]
   },
   {
