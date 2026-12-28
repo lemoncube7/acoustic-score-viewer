@@ -671,6 +671,30 @@
       .chord-page { padding: 12px 10px; }
     }
 
+    /* ===== 코드보 다크모드 (원본 PDF에는 적용하지 않음) ===== */
+    .app.chart-dark .chord-page { background: #0b0f17; color: #f1f5f9; box-shadow: none; filter: brightness(var(--brightness)) sepia(var(--sepia)); }
+    .app.chart-dark .chord-page .eng-head { border-bottom-color: #64748b; }
+    .app.chart-dark .chord-page .eng-head h3,
+    .app.chart-dark .chord-page .eng-flow { color: #f8fafc; }
+    .app.chart-dark .chord-page .eng-flow strong { color: #fbbf24; }
+    .app.chart-dark .chord-page .eng-badge { background: #292012; color: #fcd34d; border-color: #a16207; }
+    .app.chart-dark .chord-page .eng-foot { color: #94a3b8; border-top-color: #334155; }
+    .app.chart-dark .chord-page .eng-strum-bar { background: #292012 !important; color: #fcd34d !important; border-color: #a16207 !important; }
+    .app.chart-dark .cs-row.ps { border-top-color: color-mix(in srgb, var(--p) 78%, white); }
+    .app.chart-dark .cs-lbl { border-left-color: color-mix(in srgb, var(--p) 78%, white); }
+    .app.chart-dark .cs-lbl i { color: #94a3b8; }
+    .app.chart-dark .cs-bars,
+    .app.chart-dark .cs-bar { border-color: #94a3b8; }
+    .app.chart-dark .cs-tick { background: rgba(226, 232, 240, 0.13); }
+    .app.chart-dark .cs-tick em { color: #64748b; }
+    .app.chart-dark .cs-dots { color: #f8fafc; }
+    .app.chart-dark .cs-cl span { color: #fde68a; }
+    .app.chart-dark .cs-ll span { color: #f1f5f9; }
+    .app.chart-dark .cs-top .cs-end { background: #e2e8f0; color: #0b0f17; }
+    .app.chart-dark .cs-top .cs-cue.nav { background: #2563eb; }
+    .app.chart-dark .cs-bar.st { background: #713f12; box-shadow: inset 0 0 0 3px #fbbf24; }
+    .app.chart-dark .cs-pick { background: #4a2c0a; border-left-color: #fbbf24; }
+
     .group-chips {
       display: flex;
       flex-wrap: wrap;
@@ -1187,6 +1211,7 @@
         <select id="setlistSelect" hidden></select>
         <button id="btnLayout" class="hide-sm" title="화면 구성 / 묶어보기 (L)">구성</button>
         <button id="btnInkTop" class="hide-sm" title="필기 모드 (P)">✎ 필기</button>
+        <button id="btnDark" title="코드보 다크모드 (N)">🌙</button>
         <button id="btnFull" title="전체화면 (F)">⛶</button>
         <button id="btnTools" title="도구 및 설정 열기">⋯ 도구</button>
       </div>
@@ -1249,6 +1274,7 @@
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
         <button class="rail-btn" id="railLayout" title="화면 구성">🧩<span>구성</span></button>
+        <button class="rail-btn" id="railDark" title="코드보 다크모드 (N)">🌙<span>다크</span></button>
         <button class="rail-btn" id="railInk" title="필기 모드">✎<span>필기</span></button>
         <button class="rail-btn" id="railTools" title="도구">⋯<span>도구</span></button>
         <button class="rail-btn" id="railExitFull" title="전체화면 종료 (F)">✕<span>나가기</span></button>
@@ -1407,6 +1433,10 @@
       <input type="range" id="brightRange" min="45" max="110" value="100" />
     </div>
     <div class="field">
+      <label>코드보 다크모드 (N)</label>
+      <button id="btnDarkM" style="width:100%;justify-content:center;">다크모드 끄기</button>
+    </div>
+    <div class="field">
       <label>야간 반전 (검은 배경 / 흰 악보)</label>
       <button id="btnInvert" style="width:100%;justify-content:center;">야간 반전 끄기</button>
     </div>
@@ -1543,7 +1573,7 @@
         id: 'start',
         name: '겨집 시작예배.pdf',
         pages: [
-          { page: 1, title: '한결같은 주의 사랑이', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '4 - V - V - 4 - V(1학년) - 4 - V(2학년) - 4 - V(3,4학년) - 4 - V(예비대학부) - V(다같이) - V(rit.)', memo: '학년별 파트' },
+          { page: 1, title: '한결같은 주의 사랑이', key: 'E', bpm: '', capo: '오픈 / 2(D)', form: '4 - V - V - 4 - V(1학년) - 4 - V(2학년) - 4 - V(3,4학년) - 4 - V(예비대학생) - V(다같이) - V(rit.)', memo: '학년별 파트' },
           { page: 2, title: '성령이여 내 영혼을', key: 'F', bpm: '106', capo: '3 (D폼)', form: '8 - V - P.C - C - 8 - V - P.C - P.C - C - C - 8', memo: '' },
           { page: 3, title: '예수 하나님의 공의', key: 'D', bpm: '', capo: '오픈 / 2(C)', form: '4 - V1 - C - V2 - C - C', memo: '' },
           { page: 4, title: '(빈 페이지)', blank: true }
@@ -1820,6 +1850,7 @@
     let brightness = prefs.brightness ?? 100;
     let inverted = !!prefs.inverted;
     let sepiaOn = !!prefs.sepiaOn;
+    let chartDark = !!prefs.chartDark;
     let skipBlank = prefs.skipBlank !== false;
     let showBanner = prefs.showBanner === true; // default hidden for clean sheet view
     let wheelTurn = prefs.wheelTurn !== false;
@@ -1867,7 +1898,7 @@
     }
     function savePrefs() {
       prefs = {
-        viewMode, brightness, inverted, sepiaOn,
+        viewMode, brightness, inverted, sepiaOn, chartDark,
         skipBlank, showBanner, wheelTurn, customMeta, customNames, customGroups, inkData,
         chordOverlays, showChords
       };
@@ -2174,6 +2205,17 @@
       $('btnInvert').classList.toggle('active', inverted);
       $('btnSepia').textContent = sepiaOn ? '따뜻한 톤 켜짐 ✓' : '따뜻한 톤 끄기';
       $('btnSepia').classList.toggle('active', sepiaOn);
+      appEl.classList.toggle('chart-dark', chartDark);
+      ['btnDark', 'railDark', 'btnDarkM'].forEach(id => $(id).classList.toggle('active', chartDark));
+      $('btnDarkM').textContent = chartDark ? '다크모드 켜짐 ✓' : '다크모드 끄기';
+    }
+
+    function toggleChartDark() {
+      chartDark = !chartDark;
+      applyVisualFilters();
+      savePrefs();
+      const onChart = !!getPreset(activeSetlistId)?.isChordChart;
+      showToast(`코드보 다크모드 ${chartDark ? '켜짐' : '꺼짐'}${onChart ? '' : ' (코드보를 열면 보입니다)'}`);
     }
 
     function updateModeButtons() {
@@ -3375,6 +3417,7 @@
       applyVisualFilters();
       savePrefs();
     });
+    ['btnDark', 'railDark', 'btnDarkM'].forEach(id => $(id).addEventListener('click', toggleChartDark));
     $('btnInvert').addEventListener('click', () => { inverted = !inverted; applyVisualFilters(); savePrefs(); });
     $('btnSepia').addEventListener('click', () => { sepiaOn = !sepiaOn; applyVisualFilters(); savePrefs(); });
     $('btnZoomIn').addEventListener('click', () => { zoomScale = Math.min(2.2, +(zoomScale + 0.2).toFixed(2)); renderAll(); });
@@ -3483,6 +3526,10 @@
         case 'c':
         case 'C':
           openDrawer('capoDrawer');
+          break;
+        case 'n':
+        case 'N':
+          toggleChartDark();
           break;
         case 'm':
         case 'M':
